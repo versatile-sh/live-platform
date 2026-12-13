@@ -47,9 +47,13 @@ run = [
   "npm run test:live",
 ]
 
+[tasks."pr-body:test"]
+description = "Tests of tools/pr-body-check.sh, the script behind the contributor-gate check"
+run = "tools/pr-body-check.test.sh"
+
 [tasks.check]
 description = "Everything: full lint, race tests, web checks, Semgrep"
-run = [{ task = "lint-full" }, { task = "test" }, { task = "web" }, { task = "semgrep" }]
+run = [{ task = "lint-full" }, { task = "test" }, { task = "web" }, { task = "pr-body:test" }, { task = "semgrep" }]
 
 [tasks.semgrep]
 description = "Semgrep on the new findings since the merge base"
