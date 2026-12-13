@@ -6,7 +6,7 @@ title=${PR_TITLE:-}
 commits=${PR_COMMITS:-0}
 changed=${CHANGED_FILES:-}
 cla='I have read the live-platform Contributor Licence Agreement in CONTRIBUTING.md and I agree to it.'
-protected_re='^(mise\.toml|server/lint/vlint-baseline\.txt|Dockerfile|LICENSE)'
+protected_re='^(mise\.toml|server/lint/vlint-baseline\.txt|Dockerfile|LICENSE|\.github/|tools/)'
 fail=0
 
 refuse() { echo "::error::$1" >&2; fail=1; }
