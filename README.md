@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/versatile-sh/live-platform/actions/workflows/ci.yml"><img src="https://github.com/versatile-sh/live-platform/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later">
-  <img src="https://img.shields.io/badge/go-1.27.4-00ADD8" alt="Go 1.27.4">
+  <img src="https://img.shields.io/badge/go-1.27.5-00ADD8" alt="Go 1.27.5">
   <img src="https://img.shields.io/badge/node-26-5fa04e" alt="Node 26">
 </p>
 
@@ -100,7 +100,7 @@ The design rules are in [`web/DESIGN.md`](web/DESIGN.md). Engineering documentat
   <img src="docs/assets/section-install-light.svg" alt="Install and run" width="100%">
 </picture>
 
-Needs Go 1.27.4, Node.js 26 and a browser with WebRTC. Two terminals; the Vite dev server proxies `/api` to `127.0.0.1:8080` and `/ws` to `127.0.0.1:8081`.
+Needs Go 1.27.5, Node.js 26 and a browser with WebRTC. Two terminals; the Vite dev server proxies `/api` to `127.0.0.1:8080` and `/ws` to `127.0.0.1:8081`.
 
 ```sh
 cd server
