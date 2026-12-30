@@ -81,10 +81,14 @@ The design rules are in [`web/DESIGN.md`](web/DESIGN.md). Engineering documentat
   <img src="docs/assets/section-how-light.svg" alt="How it works" width="100%">
 </picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-components-dark.svg">
-  <img src="docs/assets/diagram-components-light.svg" alt="What runs where. In the browser, the React pages and stores talk to the server over HTTPS and over the lv.1 WebSocket, and keep two peer connections: one that publishes and one that receives. The server is one Go process: net/http serves the page and the API, gnet carries signalling to the presence hub with one actor per room, and the hub drives the Pion SFU. Media goes from the publishing connection to the SFU and from the SFU to the receiving connections over UDP with DTLS-SRTP." width="100%">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/diagram-system-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/assets/diagram-system-phone-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-system-dark.svg">
+    <img src="docs/assets/diagram-system-light.svg" alt="How live works. In each browser the pages and stores talk to the server over HTTPS and over the lv.1 WebSocket, and two peer connections carry media: one publishes and one receives. The server is one Go process. net/http serves the page and the API, the signalling server on gnet carries every frame to the room's actor, and the Pion SFU forwards media. The room actor alone decides who is in the room, drives the SFU and sends the whole roster back. The room's rules, the open rooms list, the handover on a planned restart and the optional audit trail all start there." width="100%">
+  </picture>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-join-dark.svg">
@@ -92,7 +96,7 @@ The design rules are in [`web/DESIGN.md`](web/DESIGN.md). Engineering documentat
 </picture>
 
 1. The browser loads the page and calls the API over HTTP, then opens one WebSocket (subprotocol `lv.1`) for presence, chat, owner actions and the offer and answer of each peer connection.
-2. The presence hub keeps one goroutine per room. The server alone decides who is in the room; browsers only report.
+2. The room actor is one goroutine per room, kept by the presence hub. The server alone decides who is in the room; browsers only report.
 3. Each participant publishes over one peer connection and receives over another. The Pion SFU forwards the media to the others without decoding it.
 
 <a id="install-and-run"></a>
