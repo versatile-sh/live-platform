@@ -2,6 +2,7 @@
 package page
 
 import (
+	"io"
 	"io/fs"
 	"net/http"
 	"regexp"
@@ -12,17 +13,23 @@ const contentSecurityPolicy = "default-src 'none'; script-src 'self' 'wasm-unsaf
 	"img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; " +
 	"base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
-var hashed = regexp.MustCompile(`-[A-Za-z0-9_-]{8}\.[a-z0-9]+$`)
+var (
+	hashed    = regexp.MustCompile(`-[A-Za-z0-9_-]{8}\.[a-z0-9]+$`)
+	webOrigin = regexp.MustCompile(`^https?://[A-Za-z0-9.:\[\]-]+$`)
+)
 
 const previewImage = "/assets/og.png"
 
-// Handler serves assets named after their content as immutable, the others for an hour, and answers every other path with the page itself, never cached.
-func Handler(files fs.FS) (http.Handler, error) {
+// Handler serves the client's files and, for every other path, the page itself, never cached.
+// Search engines are told about the first of origins, and to index only the home and privacy pages.
+func Handler(files fs.FS, origins []string) (http.Handler, error) {
 	sub, err := fs.Sub(files, "assets")
 	if err != nil {
 		return nil, err
 	}
 	assets := http.StripPrefix("/assets/", http.FileServerFS(sub))
+	origin := publicOrigin(origins)
+	robots, sitemap := searchFiles(origin)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Content-Security-Policy", contentSecurityPolicy)
@@ -42,7 +49,64 @@ func Handler(files fs.FS) (http.Handler, error) {
 			assets.ServeHTTP(w, r)
 			return
 		}
+		if strings.HasPrefix(r.URL.Path, "/.well-known/") {
+			http.NotFound(w, r)
+			return
+		}
+		switch r.URL.Path {
+		case "/robots.txt":
+			writeText(w, "text/plain; charset=utf-8", robots)
+			return
+		case "/sitemap.xml":
+			if sitemap == "" {
+				http.NotFound(w, r)
+				return
+			}
+			writeText(w, "application/xml; charset=utf-8", sitemap)
+			return
+		case "/llms.txt":
+			h.Set("Cache-Control", "public, max-age=3600")
+			http.ServeFileFS(w, r, files, "llms.txt")
+			return
+		case "/", "/privacy":
+			if origin != "" {
+				h.Set("Link", "<"+origin+r.URL.Path+`>; rel="canonical"`)
+			}
+		default:
+			h.Set("X-Robots-Tag", "noindex")
+		}
 		h.Set("Cache-Control", "no-store")
 		http.ServeFileFS(w, r, files, "index.html")
 	}), nil
+}
+
+func publicOrigin(origins []string) string {
+	if len(origins) == 0 {
+		return ""
+	}
+	origin := strings.TrimSuffix(strings.TrimSpace(origins[0]), "/")
+	if !webOrigin.MatchString(origin) {
+		return ""
+	}
+	return origin
+}
+
+func searchFiles(origin string) (robots, sitemap string) {
+	robots = "User-agent: *\nDisallow: /api/\n"
+	if origin == "" {
+		return robots, ""
+	}
+	robots += "Sitemap: " + origin + "/sitemap.xml\n"
+	sitemap = `<?xml version="1.0" encoding="UTF-8"?>` + "\n" +
+		`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n" +
+		"<url><loc>" + origin + "/</loc></url>\n" +
+		"<url><loc>" + origin + "/privacy</loc></url>\n" +
+		"</urlset>\n"
+	return robots, sitemap
+}
+
+func writeText(w http.ResponseWriter, contentType, body string) {
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	_, _ = io.WriteString(w, body)
 }
