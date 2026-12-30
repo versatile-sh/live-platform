@@ -3,12 +3,12 @@ import { PROJECT_LINKS } from "../project/project-store";
 import { act, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { DEFAULT_SETTINGS } from "../media/settings";
-import { createTheme } from "../ui/theme";
 
 import type { LobbyState, LobbyStore } from "../lobby/lobby-store";
 import { I18nProvider } from "../i18n/I18nProvider";
 import type { Locale } from "../i18n";
-import { NavigationProvider } from "../routing/Navigation";
+import { AppLink, NavigationProvider } from "../routing/Navigation";
+import { LinkProvider } from "../kit";
 import type { PathnameStore } from "../routing/pathname-store";
 import { ServicesProvider, type Services } from "../services";
 import { fakeSockets } from "../signal/fake-socket";
@@ -61,7 +61,6 @@ export function fakeServices(overrides: Partial<Services> = {}): Services & { so
     seatStorage: memoryStorage(),
     mediaDevices: undefined,
     voiceCleaner: undefined,
-    theme: createTheme({ read: () => undefined, write: () => undefined, systemPrefersLight: () => false, root: { dataset: {} } }),
     cameraEffects: undefined,
     settingsMemory: { read: () => DEFAULT_SETTINGS, write: () => undefined },
     rtc: undefined,
@@ -96,7 +95,9 @@ export function renderWithApp(ui: ReactNode, { services = fakeServices(), locale
   return render(
     <I18nProvider locale={locale}>
       <ServicesProvider services={services}>
-        <NavigationProvider store={pathname}>{ui}</NavigationProvider>
+        <NavigationProvider store={pathname}>
+          <LinkProvider link={AppLink}>{ui}</LinkProvider>
+        </NavigationProvider>
       </ServicesProvider>
     </I18nProvider>,
   );

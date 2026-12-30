@@ -1,0 +1,2 @@
+(()=>{try{const old=localStorage.getItem("live.theme");if(old){if(!localStorage.getItem("theme"))localStorage.setItem("theme",old);localStorage.removeItem("live.theme")}}catch{}})();
+(()=>{const f=()=>{let t;try{t=localStorage.getItem("theme")}catch{}const d=t==="dark";document.documentElement.classList.toggle("dark",d);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",d?"#010101":"#f8f8f9")};f();addEventListener("storage",f)})();

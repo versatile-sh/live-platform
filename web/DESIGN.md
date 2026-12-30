@@ -1,106 +1,98 @@
 # Design system: live
 
-The look of the web client. It follows `versatile.sh` for colour, depth and rules, and `adaptable.chat` for type and the speech bubble. Code is the source: tokens in `src/styles.css`, components in `src/ui/`.
+The web client stands on the shared UI kit of the Versatile sites (`src/kit`, a delivered copy checked by `node src/kit/verify.mjs`). Colours, type, corners and parts are the kit's. The layout and the movement are this product's own. Code is the source: the kit's tokens, `src/styles.css` and `src/ui/`.
 
 ## North star
 
-One page that moves like a conveyor. The left half says what the product is and never moves; the right half is where things happen, and each step pushes everything one stop to the left.
+One page that moves like a conveyor. The left half says what the product is and stays; the right half is where things happen, and each step pushes everything one stop to the left.
 
 | Stop | Left | Right |
 |---|---|---|
-| Home | the pitch on lime | the form on ink |
-| Open rooms | the pitch on ink | the rooms on lime |
-| Doorway | the pitch on lime | a room's questions on ink |
-| More options (from the home or a doorway) | the options on a card, the wordmark kept | the form, unmoved |
+| Home | the pitch on lime | the form on the page's ground |
+| Open rooms | the pitch on the page's ground | the rooms on lime |
+| Doorway | the pitch on lime | a room's questions on the page's ground |
+| More options (from the home or a doorway) | the options on a card, the logo kept | the form, unmoved |
 
-More options changes only the left half, with the conveyor's easing and duration: the headline and chat slide out to the left and the options slide in from the middle on a card, past a hairline. The form, its toggle (a second click closes), the social row and the conveyor link stay where they are, and the backdrop keeps its stop. On a phone there are no halves, so the options slide in over the whole page with a Back at the top and the form's own button at the foot. Going into a room is a forward view transition, coming out of one a back transition.
+More options changes only the left half: the title and the chat leave to the left and the options come in from the middle, past a hairline. The form, its toggle (a second click closes), the link row and the link at the foot stay where they are. On a phone there are no halves, so the options cover the whole page with a Back at the top and the form's own button at the foot.
 
-The front page does not scroll while everything fits. When it does not (a phone, a short or split window), the page scrolls as one document: below 64rem the lime pitch and the panel stack in normal flow and the page is the only scroll container, so the pitch scrolls away with the form and nothing overlaps. From 64rem the halves sit side by side and the right half may scroll beside the lime one. Options belong in a pane that slides in, never in a section that grows the page.
+A page with little on it never scrolls. From 64rem wide the halves stand side by side and nothing scrolls at a height of 768 or more. Below 64rem the pitch and the panel stack, and the page is the only thing that scrolls. Options belong in a pane that slides in, never in a section that makes the page longer.
 
-Guard: `src/home/entry-layout.live.test.ts` loads a free room's door in headless Chromium at 360x740, 390x844, 700x900, 900x880, 1280x650 and 1440x900 and asserts that no control overlaps the pitch, the enter button can be scrolled to and is not covered, and (stacked) no element but the page scrolls. It runs in `mise run check` and `npm run test:live`; set `CHROME_BIN` when Chromium is not at `/usr/bin/chromium`.
+What stands on lime takes its colours from one scope in `src/styles.css` that names the kit's tokens again (`--fg`, `--line`, `--accent`…); everything made of clay keeps its own, on lime and off it.
 
-## Tokens (`src/styles.css`, `@theme`)
+## Movement
 
-A colour that is not a token does not exist. `src/ui/tokens.test.ts` checks contrast in both themes.
+The movement is part of the layout. A new look may change colours and shapes, never these.
 
-| Token | Dark | Light | Use |
-|---|---|---|---|
-| `canvas` | `#0e1116` | `#f5f5f2` | page |
-| `card` | `#151a22` | `#ffffff` | panels, tiles |
-| `sunken` | `#0a0d11` | `#eceae4` | the screen-share tile |
-| `fg` | `#f5f5f2` | `#0e1116` | text, the primary button |
-| `muted`, `muted-light` | `#9aa1ac`, `#646c7a` | `#4b5360`, `#7b828d` | secondary text, control borders |
-| `accent` | `#c6f432` | `#4d6a00` | lime as text |
-| `bubble`, `on-bubble` | `#c6f432`, `#0e1116` | same | lime as a surface, and text on it |
-| `amber` | `#fbbf24` | `#8a5300` | errors, trouble, leaving |
-| `line`, `line-strong` | `#25282c`, `#383b40` | `#e2e1dc`, `#cfcec8` | hairlines |
-| `ink`, `paper` | `#0e1116`, `#f5f5f2` | same | fixed pair for surfaces that do not follow the theme (anything on lime) |
-| `ink-raised`, `ink-lift` | `#1c222c`, `#252d39` | same | a card on ink, and the same card under the pointer |
-| `lime-deep` | `#5e8c00` | same | an edge that must show on lime |
+| What | Moves | How long |
+|---|---|---|
+| The conveyor, its corners and the colour of both halves | a quarter of its width a stop | 0.7s glide |
+| What arrives on the right | from 60% of its width | 0.7s glide |
+| What is pushed aside | 6rem to the left, fading | 0.5s glide, back in 0.6s |
+| What goes back where it came from | 6rem to the right, fading | 0.5s glide |
+| More options, the words it replaces and its arrow | the whole width, half a turn | 0.7s glide |
+| Into a room, out of it | 6rem forward or back, as one page | out 0.42s, in 0.55s, glide |
+| Words, the board and the tile in front changing | fade | out 0.28s, in 0.42s |
+| Theme | the other theme opens as a circle from the pointer | 0.65s glide |
+| Tiles, notices, chat lines (`arrive`) | 8px up, from 0.98 | 0.45s settle |
+| Menus, windows, titles (`swap-in`) | 0.75rem up | 0.45s settle |
+| The inside of a side panel (`swap-from-right`, `swap-from-left`) | 4rem | 0.55s settle |
+| Side panels, the strip of tiles, settings that open | their width or height | 0.5s glide |
+| A control pointed at, pressed | 2px up, squashed, by the kit's spring | 0.5s back, 0.08s in |
+| First load | the lime opens as a circle, the title writes itself, the chat arrives line by line | over in 2.4s |
 
-Type: Space Grotesk (display, bold, tracking -0.04em), Noto Sans (body), JetBrains Mono (the wordmark, addresses, room codes, counts). All served from our origin.
+`--glide` is for things that travel, `--settle` for things that arrive, `--plain` for colours. Pointing, focusing or pressing never starts a scene again and never blinks: a control that rises keeps its place under the pointer. Reduced motion turns all of it off. The first load holds nothing back: the page is whole and can be used from the first frame, and nothing shifts.
 
-Shape. One family of speech bubbles, and nothing else has a tail:
+## Clay
 
-| Class | Corners | Use it for |
-| --- | --- | --- |
-| `.bubble` | 1.25rem, 0.3rem tail bottom left | anything the site says or holds: cards, fields, menus, rows, messages from others |
-| `.bubble-sent` | same, tail bottom right | what is mine or what I opened: my messages, sheets, dialogs, the command search |
-| `.bubble-word` | 0.9em, 0.2em tail bottom left | one line of words: badges, chips, small buttons, labels over video, the switch and the two-way selector (their thumbs inherit the shape) |
-| `.bubble-word-sent` | same, tail bottom right | one line of words on the sending side: the wordmark plate |
+One piece a place, and it says what the place is: the camera at the foot of the pitch, the microphone or the key at a room's door, the unplugged cable when a call has ended or the camera is missing, the binoculars where nobody is, the envelope in an empty chat, the chain when a link is copied, the magnifier when a search finds nothing, the padlock on the privacy page. A piece stands in room that is already there and never moves what is beside it.
 
-Outside the family only two shapes exist: `rounded-full` for round things (avatars, icon buttons, dots, colour swatches) and `rounded-md` for keycaps. Call tiles and panels are bubbles too: mine and what I opened with the tail on the right, the others with it on the left. No arbitrary radius (`rounded-[…]`) in components; `src/ui/shape.test.ts` fails when one appears.
+Every control and every surface is clay too, out of the kit's tokens: raised (`--slab` for what is pressed, `--sheet` for what holds something, with `--up`), pressed in (`--dip` with `--down`, for what is written or copied and for a toggle held down), lit (`--pigment`, for what is on or mine) or dark (`--block`, for what sends). The site never paints over a part of the kit; its own parts wear the kit's class first and add only size. Clay is never cut: whatever clips it leaves 4px at its sides and 7px at its foot for the shadow.
 
-Buttons. Every clickable skin lives in `src/ui/styles.ts`, and pages only pick one:
+## Tokens
 
-| What | Use | Shape |
-| --- | --- | --- |
-| `button({ variant, size })` | anything with words. Variants: `primary` (paper), `accent` (lime, the one confirming action), `secondary` (outline), `quiet`, `ink` and `onInk` for the lime and ink surfaces. Sizes `xs` 2rem, `sm` 2.25rem, `md` 2.75rem, `lg` 3rem | `.bubble-word` |
-| `ICON_BUTTON`, `ICON_BUTTON_PLAIN`, `ICON_BUTTON_SOLID` | an icon alone: quiet, on a coloured surface, or filled (send) | round |
-| `CHIP`, `CHIP_ON_INK` | a small choice that stays pressed; lime (paper on ink) when on | `.bubble-word` |
-| `DOCK.*` | the call controls. A toggle is `round`, or a `split` pill: the button and a caret for its options under one fill, parted by a short line. On is lime; off is the card with a `muted-light` ring and a crossed icon, never a greyed-out button. The header's panel toggles and `…` are `top` (2.5rem), ink while open | round, split |
-| `Segmented` | a choice between two or three things; the thumb slides | `.bubble-word` |
-| `Switch` | on or off | `.bubble-word` |
+The site adds three fixed colours for surfaces over video (`--color-stage`, `--color-stage-raised`, `--color-on-stage`), the fixed pair for what stands on lime (`--ink`, `--paper`) and the Leave red (`--leave`, with white, the same in both themes). The accent is the kit's lime, used as a mark or a fill, never as text on white (`accent-ink` for that). Dark theme is the class `dark` on the document; the choice is stored under `theme` (`public/assets/theme.js` moves an old `live.theme` choice over before the first paint).
 
-`src/ui/shape.test.ts` fails when a page builds a button skin by hand.
+## Parts
 
-Motion: `--ease-glide` for things that travel (the conveyor, sliding panes and thumbs, 500 to 700 ms); `--ease-settle` for things that arrive. Classes: `ride-in`, `swap-in`, `arrive`. Reduced motion turns all of it off.
-
-## Components (`src/ui/`)
-
-| Component | What it is |
+| Need | Use |
 |---|---|
-| `Wordmark` | `live` in a bubble, then `versatile.sh` in bold mono with a lime `.sh`; on lime it sits on an ink plate |
-| `Field` | the one text field: label, input with an optional prefix, a note that keeps its height |
-| `Segmented` | a two-way pill whose thumb slides |
-| `Switch` | an on/off row with a sliding thumb and a hint |
-| `Disclosure` | a quiet button that shows or hides options under it (`aria-expanded`), sliding open; what it hides cannot be reached while closed. For settings inside a panel only, never on the front page |
-| `OptionsPane` | a form's options one click away: a quiet toggle (`aria-expanded`, `aria-controls`; open or closed it looks the same, only the chevron turns) and a pane, which on a phone adds Back and a footer such as the form's submit, drawn into the place the page offers (`OptionsPlaceContext`) or in place without one. Showing moves focus to the first field, the toggle, Escape and Back hide it and give focus back to the toggle, the hidden pane is inert and `aria-hidden`, and its fields carry `form` so the form submits from either state |
-| `RoomCode` | a room code large in an ink bubble, with New and Copy |
-| `button()` | primary (paper on ink), secondary (outlined), quiet |
-| `Icon` | the room's icon set, one stroke weight |
-| `Arrow` | the arrow of links and the back button |
-| `Social` | the star count and the follow link, and the language choice |
-| `Bubble` | a few words in a small bubble |
-| `Sheet` | the one modal window, a native `<dialog>`: it closes on its button, Escape or a click outside, gives focus back to what opened it, and fills the screen below 48rem. `bare` leaves padding and scrolling to a panel that brings its own |
-| `Shell` | the frame of a page that is not the front page |
+| Button with words | `button({ variant: "main" \| "plain" \| "quiet", size })` from `ui/styles.ts`, or the kit's `Button` |
+| Icon alone | `ICON_BUTTON`, `ICON_BUTTON_SOLID` for what sends, or the kit's `RoundButton` |
+| A panel, a tile, a notice, a row | `SURFACE`; `FLOATING` when it floats over the page |
+| A link or a code to copy | `WELL` |
+| A name or a count on a picture or a button | `TAG` |
+| Small choice that stays pressed | `CHIP` |
+| Call controls | `DOCK.*`: round, or a button with a caret for devices; on is lime, off shows a crossed icon, `open` is pressed in |
+| Two or three choices | the kit's `Segmented` |
+| On or off | the kit's `Switch` |
+| Modal window | `ui/Sheet` (the kit's `Dialog`) |
+| Links, theme and language of the front page | `ui/Social` |
+| Page header, for the privacy page and an address with no page | `ui/SiteHead`; the footer (`site/SiteFoot`) stands under the privacy page only |
+| Options behind a toggle | `ui/OptionsPane`, drawn into the place the page offers |
+| A place with nothing in it yet | `ui/Empty` |
 
-Feature components built from them: `room/AccessSettings` (public or private, room code, open rooms), `lobby/RoomRow` (one room, tones `ink` and `raised`), `lobby/RoomsDialog`, `map/WorldMap`, `room/Tile`, `room/ChatPanel`, `room/PeoplePanel`, `room/OwnerPanel`, `room/MoreMenu` (the call's menu behind the round `…` button in the header).
-
-The call keeps one bar at the bottom with five things a person needs at a glance: microphone, camera, screen, Invite and Leave. The side panels (people, chat) and the `…` menu sit at the top right; everything else (hand, whiteboard, room settings, sound and video settings, look, visibility, connection, shortcuts, search) is in that menu. On a phone (below 48rem) the bar drops the words and the device carets; the header keeps the room's name whole and leaves the connection sentence to screen readers, showing a pulsing dot while joining and one word when in trouble; the side panel starts closed, closes when the window narrows, and opens as a full-screen `Sheet`, never a drawer.
+The room's icons are in `ui/icons.tsx` until the kit carries them.
 
 ## Rules
 
-- **One live colour.** Lime means alive: the bubble, the chosen option, a raised hand, my messages. Never a tint over a section.
-- **On the canvas, fg.** `ink` and `paper` are fixed and do not follow the theme, so text on `canvas` or `card` is `fg`, never `paper`. `src/home/entry-contrast.live.test.ts` checks every entry screen at 4.5:1 in both themes at 360, 390 and 900 wide.
-- **On lime, ink.** Anything drawn on the lime half uses `ink` and `paper`, never the theme tokens, and no white card.
-- **Fixed boxes.** A box does not change size with its state: notes reserve their line, the see/back button keeps its place and width at every stop, Copy keeps its width when it says Copied.
-- **Nothing teleports.** A change of view slides or cross-fades; a choice slides its thumb.
-- **Trouble in words.** Unstable, reconnecting and refused are text and an amber edge, never colour alone.
-- **No raw hex in a component, no inline style.** The content security policy forbids inline style, and the tokens are the palette.
+- One main button per view. Every button has a drawing or an arrow.
+- Fixed boxes: a control keeps its size when its state changes.
+- Trouble is said in words, never by colour alone.
+- No inline `<style>` or remote file: the server's content security policy refuses them. Scripts are same-origin files.
+- Nothing wider than the screen from 360 to 1920 wide.
+
+## Guards
+
+`npm run test:live` opens the pages in headless Chromium (`CHROME_BIN` when it is not at `/usr/bin/chromium`):
+
+| Guard | What it holds |
+|---|---|
+| `home/entry-layout.live.test.ts` | nothing overlaps, no clay is cut, no page with little on it scrolls, the main button can be reached, at eight sizes |
+| `home/entry-motion.live.test.ts` | the distance, time and easing of the movements above, no blink on an edge, no scene started again, and stillness under reduced motion |
+| `home/entry-contrast.live.test.ts` | the contrast of every word in both themes |
 
 ## Known gaps
 
-- Pills (the see/back button, small buttons on ink, chips in the rooms window, round call buttons) are written as class strings in four places. They want one `Pill` recipe.
-- The design detector flags the 64px grid behind the pitch as a decorative background. It is the versatile.sh brand grid, kept on purpose.
-- Only the room and the front page were checked on a phone (360 and 390 wide).
+- The whiteboard (Excalidraw) asks a remote host for some fonts and the content security policy refuses them.
+- The kit's Menu has no checkbox items, so the room keeps its own menu. The volume on a tile and the colour of the look are plain ranges in their own small places.
+- A room's door still scrolls inside its half in a window under 768 high, and as a page on a phone.

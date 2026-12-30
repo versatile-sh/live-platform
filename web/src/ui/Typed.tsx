@@ -1,11 +1,16 @@
-/** A line that types itself in word by word on the first load of the site (CSS `enter-typed`), starting at `from` seconds. */
-export function Typed({ text, from, step = 0.08, className = "" }: { text: string; from: number; step?: number; className?: string }) {
+import { vars } from "../kit";
+
+const STEP = 0.08;
+
+/** A line whose words write themselves in on the first load of the site, one after the other, starting at `from` seconds. */
+export function Typed({ text, from }: { text: string; from: number }) {
+  const words = text.split(" ");
   return (
-    <span className={className}>
-      {text.split(" ").map((word, index) => (
-        <span key={`${word}-${index}`} className="enter-typed" style={{ "--d": `${from + index * step}s` } as React.CSSProperties}>
+    <span>
+      {words.map((word, index) => (
+        <span key={`${word}-${index}`} className="live-typed" style={vars({ "--at": `${(from + index * STEP).toFixed(2)}s` })}>
           {word}
-          {index < text.split(" ").length - 1 ? " " : null}
+          {index < words.length - 1 ? " " : null}
         </span>
       ))}
     </span>
