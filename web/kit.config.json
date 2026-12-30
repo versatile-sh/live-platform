@@ -1,0 +1,33 @@
+{
+  "to": "src/kit",
+  "bundler": "vite",
+  "clay": [
+    "camera",
+    "camera-tiny",
+    "unplugged",
+    "microphone",
+    "microphone-tiny",
+    "key",
+    "key-tiny",
+    "ball-tiny",
+    "platypus-tiny",
+    "binoculars-tiny",
+    "binoculars",
+    "envelope",
+    "magnifier",
+    "padlock",
+    "chain-tiny",
+    "unplugged-tiny"
+  ],
+  "icons": [
+    "arrow-left",
+    "discord-logo",
+    "globe",
+    "lock-simple",
+    "video-camera",
+    "x-logo",
+    "arrows-clockwise",
+    "link",
+    "puzzle-piece"
+  ]
+}

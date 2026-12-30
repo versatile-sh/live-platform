@@ -1,8 +1,7 @@
 import { createContext, use, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal, flushSync } from "react-dom";
 
-import { Arrow } from "./Arrow";
-import { Icon } from "./icons";
+import { Icon } from "../kit";
 import { button } from "./styles";
 
 /** Where a page keeps a form's options: whether they are shown, how to change that, and the element they are drawn into (none draws them in place). */
@@ -36,10 +35,10 @@ export function useOptionsPane(): OptionsPaneControl {
   };
 }
 
-type OptionsPaneProps = { control: OptionsPaneControl; label: string; back: string; footer?: ReactNode; children: ReactNode; className?: string };
+type OptionsPaneProps = { control: OptionsPaneControl; label: string; back: string; footer?: ReactNode; children: ReactNode };
 
-/** Options one click away: a quiet toggle that says whether they are shown, and a pane with a way back, drawn in the page's place for it (beside the form, where the toggle closes it again, or over it on a phone, with Back and a footer such as the form's submit). Hidden, nothing in the pane can be reached; Escape hides it. */
-export function OptionsPane({ control, label, back, footer, children, className = "" }: OptionsPaneProps) {
+/** Options one click away: a quiet toggle, and a pane drawn in the page's place for it, beside the form or over it on a phone. Hidden, nothing in the pane can be reached; Escape hides it. */
+export function OptionsPane({ control, label, back, footer, children }: OptionsPaneProps) {
   const id = useId();
   const pane = (
     <div
@@ -49,33 +48,26 @@ export function OptionsPane({ control, label, back, footer, children, className 
       aria-label={label}
       inert={!control.open}
       aria-hidden={control.open ? undefined : true}
-      className="no-scrollbar flex size-full overflow-y-auto px-6 py-5 sm:px-10 lg:px-14 lg:pt-28 lg:pb-10"
+      className="live-options"
       onKeyDown={(event) => {
         if (event.key === "Escape") control.hide();
       }}
     >
-      <div className="m-auto w-full max-w-md">
-        <button type="button" className={`${button({ variant: "quiet", size: "sm" })} mb-4 -ml-4 lg:hidden`} onClick={control.hide}>
-          <Arrow back />
+      <div>
+        <button type="button" {...button({ variant: "quiet", size: "sm" }, "live-options-back")} onClick={control.hide}>
+          <Icon name="arrow-left" />
           {back}
         </button>
         {children}
-        {footer ? <div className="mt-6 lg:hidden">{footer}</div> : null}
+        {footer ? <div className="live-options-foot">{footer}</div> : null}
       </div>
     </div>
   );
   return (
     <>
-      <button
-        ref={control.toggle}
-        type="button"
-        aria-expanded={control.open}
-        aria-controls={id}
-        className={`${button({ variant: "quiet", size: "sm" })} -ml-4 ${className}`}
-        onClick={control.open ? control.hide : control.show}
-      >
+      <button ref={control.toggle} type="button" aria-expanded={control.open} aria-controls={id} {...button({ variant: "quiet" }, "live-more")} onClick={control.open ? control.hide : control.show}>
         {label}
-        <Icon name="back" className={`size-4 transition-transform duration-700 ease-(--ease-glide) ${control.open ? "" : "rotate-180"}`} />
+        <Icon name="caret-down" />
       </button>
       {control.target ? createPortal(pane, control.target) : pane}
     </>

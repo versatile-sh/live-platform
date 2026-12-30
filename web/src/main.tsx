@@ -2,10 +2,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
+import { LinkProvider } from "./kit";
 import { createBrowserServices } from "./browser-services";
 import { I18nProvider } from "./i18n/I18nProvider";
 import { chosenLocale, type Locale } from "./i18n";
-import { NavigationProvider } from "./routing/Navigation";
+import { AppLink, NavigationProvider } from "./routing/Navigation";
 import { bundleIn, createFreshness } from "./routing/freshness";
 import { createPathnameStore } from "./routing/pathname-store";
 import { ServicesProvider } from "./services";
@@ -18,7 +19,7 @@ document.addEventListener("contextmenu", (event) => {
 
 document.addEventListener("dragstart", (event) => event.preventDefault());
 
-/** How long the first-load entrance (styles.css, html[data-enter]) lasts before the page is left to its own transitions. */
+/** How long the entrance of the first load (styles.css, html[data-enter]) lasts before the page is left to its own movements. */
 const ENTRANCE_MS = 2400;
 
 function reloader() {
@@ -63,13 +64,15 @@ if (container) {
   root.dataset.enter = "";
   window.setTimeout(() => delete root.dataset.enter, ENTRANCE_MS);
   const locale = chosenLocale(read(), navigator.languages ?? [navigator.language]);
-  document.documentElement.lang = locale;
+  root.lang = locale;
   createRoot(container).render(
     <StrictMode>
       <I18nProvider locale={locale} onChoose={keep}>
         <ServicesProvider services={createBrowserServices()}>
           <NavigationProvider store={createPathnameStore(window, reloader())}>
-            <App />
+            <LinkProvider link={AppLink}>
+              <App />
+            </LinkProvider>
           </NavigationProvider>
         </ServicesProvider>
       </I18nProvider>

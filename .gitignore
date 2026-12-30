@@ -5,6 +5,7 @@ dist/
 /bin/
 coverage/
 .vite/
+.vitest/
 *.tsbuildinfo
 
 # Deploy configuration of our own hosting stays out of the open-source repository
