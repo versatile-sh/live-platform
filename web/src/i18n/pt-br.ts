@@ -3,7 +3,7 @@ import type { MessageKey } from "./en";
 /** O dicionário em português do Brasil; precisa ter exatamente as chaves do inglês. */
 export const ptBR: Record<MessageKey, string> = {
   "app.skip": "Pular para o conteúdo",
-  "app.home": "live.versatile.sh, voltar ao início",
+  "app.home": "live, voltar ao início",
   "app.loading": "Carregando",
 
   "app.menu": "Menu",

@@ -35,8 +35,9 @@ export const Pitch = memo(function Pitch({ prop }: { prop: Prop | undefined }) {
   const [first, last] = [t("home.line1"), t("home.line2")];
   return (
     <section className="live-pitch">
-      <AppLink href="/" aria-label={t("app.home")} className="live-home-link">
+      <AppLink href="/" className="live-home-link">
         <Wordmark />
+        <span className="sr-only">{t("app.home")}</span>
       </AppLink>
       <div className="live-words">
         <h1>
