@@ -12,13 +12,13 @@ import { HomePage } from "./HomePage";
 describe("HomePage", () => {
   test("says what the product is and shows the address a room will have", () => {
     renderWithApp(<HomePage />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Share anything.Watch anywhere.be live");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Share anything. Watch anywhere. be live");
     expect(screen.getAllByText("live.test").length).toBeGreaterThan(0);
   });
 
   test("speaks Portuguese for a pt-BR visitor", () => {
     renderWithApp(<HomePage />, { locale: "pt-BR" });
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Compartilhe qualquer coisa.Assista de qualquer lugar.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Compartilhe qualquer coisa. Assista de qualquer lugar.");
   });
 
   test("invites to the Discord server and to adding the bot, each a real link", () => {

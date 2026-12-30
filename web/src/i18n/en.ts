@@ -1,9 +1,11 @@
 /** The English dictionary; it defines the keys every other language must have. */
 export const en = {
   "app.skip": "Skip to content",
-  "app.home": "live.versatile.sh, back to the start",
+  "app.home": "live, back to the start",
   "app.loading": "Loading",
 
+  "app.menu": "Menu",
+  "app.closeMenu": "Close the menu",
   "app.rooms": "Open rooms",
 
   "social.label": "The project elsewhere",
@@ -23,6 +25,9 @@ export const en = {
   "home.chat2": "{host}/meet",
   "home.chat3": "I'm in. Didn't even need an account",
   "home.chat4": "sharing now",
+  "footer.by": "live is built by",
+  "footer.project": "Project",
+  "room.waiting": "Waiting for people",
   "home.formTitle": "Start a call",
   "home.formIntro": "One click makes a room that is yours. Send the link and talk.",
   "home.create": "Create room",
@@ -379,6 +384,7 @@ export const en = {
   "chat.picture": "Picture from {name}",
   "chat.privateFrom": "{name} wrote only to you ({count})",
   "chat.open": "Open",
+  "theme.dark": "Dark theme",
   "theme.toLight": "Switch to the light look",
   "theme.toDark": "Switch to the dark look",
   "room.you": "you",

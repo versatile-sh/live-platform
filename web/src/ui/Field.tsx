@@ -10,32 +10,27 @@ type FieldProps = Omit<ComponentProps<"input">, "id" | "aria-invalid" | "aria-de
   className?: string;
 };
 
-const BOX = "bubble mt-1.5 flex items-center border border-muted-light bg-canvas transition-colors duration-200 focus-within:border-fg/50 has-aria-invalid:border-amber";
-const INPUT = "h-full min-w-0 flex-1 bg-transparent text-fg placeholder:text-muted-light focus-visible:outline-none";
-
 /** The one text field: a label, the input (with an optional fixed prefix), and a note below that keeps its height whether it holds the hint or the error. */
 export function Field({ label, hint, error, prefix, mono = false, large = false, className = "", ...input }: FieldProps) {
   const id = useId();
+  const type = `${mono ? "font-mono!" : ""} ${large ? "text-lead! tracking-(--track-code) uppercase" : ""}`;
+  const shared = { id, "aria-invalid": error ? true : undefined, "aria-describedby": `${id}-note` } as const;
   return (
-    <div className={className}>
-      <label htmlFor={id} className="text-sm font-semibold">
+    <div className={`k-field text-start ${className}`}>
+      <label htmlFor={id} className="k-field-label">
         {label}
       </label>
-      <div className={`${BOX} ${large ? "h-14" : "h-11"} ${prefix ? "pl-3.5" : ""}`}>
-        {prefix ? (
-          <span aria-hidden="true" className="shrink-0 font-mono text-sm text-muted select-none" translate="no">
+      {prefix ? (
+        <div className="k-input flex items-center gap-0.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-1 has-[input:focus-visible]:outline-(--ring)" data-invalid={error ? "" : undefined}>
+          <span aria-hidden="true" className="shrink-0 font-mono text-small text-muted select-none" translate="no">
             {prefix}
           </span>
-        ) : null}
-        <input
-          id={id}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={`${id}-note`}
-          className={`${INPUT} ${prefix ? "pr-3.5 pl-0.5" : "px-3.5"} ${mono ? "font-mono" : ""} ${large ? "text-xl font-bold tracking-[0.12em] uppercase placeholder:font-normal" : mono ? "text-sm" : ""}`}
-          {...input}
-        />
-      </div>
-      <p id={`${id}-note`} className={`mt-1.5 min-h-5 text-sm ${error ? "text-amber" : "text-muted"}`}>
+          <input {...shared} {...input} className={`h-full min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-muted ${type}`} />
+        </div>
+      ) : (
+        <input {...shared} {...input} className={`k-input ${type}`} />
+      )}
+      <p id={`${id}-note`} className={`min-h-5 ${error ? "k-field-error" : "k-field-note"}`}>
         {error ?? hint}
       </p>
     </div>

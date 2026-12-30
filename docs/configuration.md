@@ -7,7 +7,7 @@ Everything is read from the environment once, at start. A value that cannot be r
 | `HOST` | `127.0.0.1` (`0.0.0.0` in the image) | Address the HTTP and signalling listeners bind to. |
 | `PORT` | `8080` (`3000` in the image) | HTTP: page, API and `/up`. |
 | `SIGNAL_PORT` | `8081` (`3001` in the image) | Signalling WebSocket (`/ws`). |
-| `PUBLIC_ORIGIN` | empty | Origins allowed to open the socket, comma separated. Empty allows only the request's own host. |
+| `PUBLIC_ORIGIN` | empty | Origins allowed to open the socket, comma separated. Empty allows only the request's own host. The first one is also the address search engines are given. |
 | `WEB_DIR` | empty (`/web` in the image) | Directory of the built client. Empty serves the API only. |
 | `WEB_LIVE_DIR` | empty | A directory laid over `WEB_DIR`: files found there win, so a newer client can be served without restarting. |
 | `MEDIA` | on | `off` runs without the SFU (presence and chat only). |

@@ -6,6 +6,7 @@ import { useT } from "../i18n/I18nProvider";
 
 import type { BoardElement, BoardSync } from "./board-sync";
 import { wins } from "./board-sync";
+import { FLOATING } from "../ui/styles";
 
 type Api = Parameters<NonNullable<Parameters<typeof Excalidraw>[0]["excalidrawAPI"]>>[0];
 type SceneElements = Parameters<Api["updateScene"]>[0]["elements"];
@@ -22,7 +23,7 @@ export default function Whiteboard({ sync, langCode, readOnly = false, light = f
   const [api, setApi] = useState<Api | undefined>();
   const oversized = useSyncExternalStore(sync.subscribe, sync.getOversized);
 
-  useEffect(() => {
+  useEffect(function mergeWhatOthersDraw() {
     if (!api) return;
     const merge = () => {
       const mine = api.getSceneElementsIncludingDeleted() as unknown as readonly BoardElement[];
@@ -40,7 +41,7 @@ export default function Whiteboard({ sync, langCode, readOnly = false, light = f
     <div className="relative h-full w-full">
       <Excalidraw
         excalidrawAPI={setApi}
-        initialData={{ elements: clean(sync.getSnapshot()), appState: { viewBackgroundColor: light ? "#ffffff" : "#0e1116" } }}
+        initialData={{ elements: clean(sync.getSnapshot()), appState: { viewBackgroundColor: "#ffffff" } }}
         theme={light ? "light" : "dark"}
         langCode={langCode}
         viewModeEnabled={readOnly}
@@ -48,7 +49,7 @@ export default function Whiteboard({ sync, langCode, readOnly = false, light = f
         onChange={(elements) => (readOnly ? undefined : sync.local(elements as unknown as readonly BoardElement[]))}
       />
       {oversized > 0 && !readOnly ? (
-        <p role="status" className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 border border-bubble bg-card px-4 py-2 text-sm">
+        <p role="status" className={`${FLOATING} pointer-events-none absolute bottom-3 left-1/2 z-(--layer-raise) -translate-x-1/2 px-4 py-2 text-small`}>
           {t("board.tooLarge")}
         </p>
       ) : null}

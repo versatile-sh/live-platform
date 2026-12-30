@@ -51,7 +51,7 @@ func Run(ctx context.Context, cfg Config, log *slog.Logger) error {
 		if cfg.WebLiveDir != "" {
 			files = page.Layered(os.DirFS(cfg.WebLiveDir), files)
 		}
-		web, err := page.Handler(files)
+		web, err := page.Handler(files, cfg.Origins)
 		if err != nil {
 			log.ErrorContext(ctx, "web directory unusable", "error", err.Error())
 			return err

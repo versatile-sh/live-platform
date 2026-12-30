@@ -1,6 +1,10 @@
 import { useId, useState, type KeyboardEvent } from "react";
 
 import { useT } from "../i18n/I18nProvider";
+import { Icon } from "./icons";
+import { Keys } from "./Keys";
+import { Scrim } from "./Scrim";
+import { DOCK, FLOATING } from "./styles";
 
 /** One thing the palette can do: where it belongs, what it is called, the keys that do the same, and what happens. */
 export type Command = { id: string; group: string; label: string; keys?: string; run(): void };
@@ -57,13 +61,10 @@ export function CommandPalette({ commands, onClose }: { commands: readonly Comma
 
   return (
     <>
-      <button type="button" aria-label={t("palette.close")} tabIndex={-1} className="fixed inset-0 z-40 cursor-default bg-ink/60" onClick={onClose} />
-      <section role="dialog" aria-label={t("palette.label")} className="swap-in fixed top-[12vh] left-1/2 z-50 flex max-h-[min(34rem,76vh)] w-[min(38rem,calc(100vw-2rem))] -translate-x-1/2 flex-col bubble-sent border border-line-strong bg-card">
+      <Scrim label={t("palette.close")} tabIndex={-1} className="z-(--layer-veil) bg-veil" onClick={onClose} />
+      <section role="dialog" aria-label={t("palette.label")} className={`${FLOATING} swap-in fixed top-[12vh] left-1/2 z-(--layer-top) flex max-h-[min(34rem,76vh)] w-[min(38rem,calc(100vw-2rem))] -translate-x-1/2 flex-col`}>
         <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-5">
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <circle cx="7" cy="7" r="4.5" />
-            <path d="M10.5 10.5L14 14" />
-          </svg>
+          <Icon name="search" className="size-4 text-accent-ink" />
           <input
             role="combobox"
             aria-expanded="true"
@@ -75,7 +76,7 @@ export function CommandPalette({ commands, onClose }: { commands: readonly Comma
             placeholder={t("palette.placeholder")}
             autoComplete="off"
             spellCheck={false}
-            className="h-full min-w-0 flex-1 bg-transparent text-fg placeholder:text-muted-light focus-visible:outline-none"
+            className="h-full min-w-0 flex-1 bg-transparent text-fg placeholder:text-muted focus-visible:outline-none"
             onChange={(event) => {
               setQuery(event.target.value);
               setActive(0);
@@ -85,13 +86,13 @@ export function CommandPalette({ commands, onClose }: { commands: readonly Comma
         </div>
         <ul id={`${id}-list`} role="listbox" aria-label={t("palette.results")} className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-2">
           {found.length === 0 ? (
-            <li role="option" aria-selected="false" aria-disabled="true" className="px-3 py-8 text-center text-sm text-muted">
+            <li role="option" aria-selected="false" aria-disabled="true" className="px-3 py-8 text-center text-small text-muted">
               {t("palette.nothing")}
             </li>
           ) : null}
           {groups.map((group) => (
             <li key={group} role="presentation" className="pb-1">
-              <p className="px-3 pt-2 pb-1 font-mono text-xs text-accent">{group}</p>
+              <p className="px-3 pt-2 pb-1 font-mono text-meta text-accent-ink">{group}</p>
               <ul role="group" aria-label={group} className="flex flex-col gap-0.5">
                 {ordered
                   .filter((command) => command.group === group)
@@ -104,12 +105,12 @@ export function CommandPalette({ commands, onClose }: { commands: readonly Comma
                         role="option"
                         aria-selected={selected}
                         ref={selected ? intoView : undefined}
-                        className="flex h-11 cursor-pointer items-center justify-between gap-3 bubble px-3.5 text-sm transition-colors duration-150 aria-selected:bg-bubble aria-selected:font-semibold aria-selected:text-on-bubble"
+                        className={`flex h-11 cursor-pointer items-center justify-between gap-3 rounded-card px-3.5 text-small transition-colors duration-(--fade) ${selected ? `${DOCK.on} font-semibold` : ""}`}
                         onPointerMove={() => setActive(ordered.indexOf(command))}
                         onClick={() => run(command)}
                       >
                         <span className="min-w-0 truncate">{command.label}</span>
-                        {command.keys ? <kbd className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[0.6875rem] ${selected ? "border-ink/30" : "border-line-strong text-muted"}`}>{command.keys}</kbd> : null}
+                        {command.keys ? <Keys>{command.keys}</Keys> : null}
                       </li>
                     );
                   })}
@@ -117,7 +118,7 @@ export function CommandPalette({ commands, onClose }: { commands: readonly Comma
             </li>
           ))}
         </ul>
-        <div className="flex h-11 shrink-0 items-center justify-between gap-4 border-t border-line px-5 text-xs text-muted">
+        <div className="flex h-11 shrink-0 items-center justify-between gap-4 border-t border-line px-5 text-meta text-muted">
           <span className="tabular-nums">{t("palette.count", { count: found.length })}</span>
           <span aria-hidden="true" className="hidden items-center gap-4 sm:flex">
             {(
@@ -128,7 +129,7 @@ export function CommandPalette({ commands, onClose }: { commands: readonly Comma
               ] as const
             ).map(([keys, word]) => (
               <span key={word} className="flex items-center gap-1.5">
-                <kbd className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[0.6875rem]">{keys}</kbd>
+                <Keys>{keys}</Keys>
                 {t(word)}
               </span>
             ))}

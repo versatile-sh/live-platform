@@ -4,7 +4,7 @@ import { shareLink } from "../domain/share-link";
 import { useT } from "../i18n/I18nProvider";
 import { useServices } from "../services";
 import type { Session, SessionSnapshot } from "../session/session";
-import { button } from "../ui/styles";
+import { WELL, button } from "../ui/styles";
 import { useCopy } from "../ui/useCopy";
 import { AccessSettings, type Access } from "./AccessSettings";
 
@@ -52,17 +52,17 @@ export function OwnerPanel({ slug, session, snapshot }: OwnerPanelProps) {
           void lockWith(next);
         }}
       />
-      <p role="status" className="mt-3 min-h-5 text-sm text-muted">
+      <p role="status" className="mt-3 min-h-5 text-small text-muted">
         {!seatActive ? t("owner.accessWaiting") : snapshot.accessPending ? t("owner.accessPending") : ""}
       </p>
-      <p className="mt-6 mb-1.5 text-sm font-semibold">{t("owner.linkLabel")}</p>
-      <p className="bubble truncate border border-line-strong bg-canvas px-3.5 py-2.5 font-mono text-sm text-muted" translate="no">
+      <p className="mt-6 mb-1.5 text-small font-semibold">{t("owner.linkLabel")}</p>
+      <p className={`${WELL} truncate px-3.5 py-2.5 font-mono text-small text-muted`} translate="no">
         {link}
       </p>
-      <button type="button" className={`${button({ size: "sm" })} mt-3 self-start`} onClick={() => void copy(link)}>
+      <button type="button" {...button({ size: "sm" }, "mt-3 self-start")} onClick={() => void copy(link)}>
         {result === "copied" ? t("invite.copied") : t("invite.copy")}
       </button>
-      <p className="mt-2 text-sm text-muted">{codeUnknown ? t("owner.linkNoCode") : snapshot.private ? t("owner.linkPrivate") : t("owner.linkPublic")}</p>
+      <p className="mt-2 text-small text-muted">{codeUnknown ? t("owner.linkNoCode") : snapshot.private ? t("owner.linkPrivate") : t("owner.linkPublic")}</p>
     </section>
   );
 }

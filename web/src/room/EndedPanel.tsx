@@ -1,8 +1,10 @@
 import type { MessageKey } from "../i18n";
+import { Clay } from "../kit";
+import { clay } from "../kit/clay-pieces";
 import { useT } from "../i18n/I18nProvider";
 import { AppLink } from "../routing/Navigation";
 import type { EndReason } from "../session/connection";
-import { SURFACE, button } from "../ui/styles";
+import { button } from "../ui/styles";
 
 /** The title and body that explain why I am no longer in the room. */
 export function endedCopy(reason: EndReason): {
@@ -48,6 +50,10 @@ export function endedCopy(reason: EndReason): {
   }
 }
 
+function focus(heading: HTMLElement | null) {
+  heading?.focus();
+}
+
 type EndedPanelProps = {
   reason: EndReason;
   canRejoin: boolean;
@@ -69,30 +75,31 @@ export function EndedPanel({
   return (
     <section
       aria-labelledby="ended-title"
-      className={`swap-in ${SURFACE} max-w-xl p-6`}
+      className="live-form live-ended swap-in"
     >
+      <Clay piece={clay.unplugged} size="9rem" arrives />
       <h2
         id="ended-title"
         tabIndex={-1}
-        ref={(heading) => heading?.focus()}
-        className="font-display text-2xl font-bold tracking-[-0.03em]"
+        ref={focus}
+        className="live-form-title"
       >
         {t(copy.title)}
       </h2>
-      {copy.body ? <p className="mt-3 text-muted">{t(copy.body)}</p> : null}
-      <div className="mt-6 flex flex-wrap gap-3">
+      {copy.body ? <p className="live-form-intro">{t(copy.body)}</p> : null}
+      <div className="flex flex-wrap gap-3">
         {reason.kind === "left" ? null : canRejoin ? (
-          <button type="button" className={button()} onClick={onRejoin}>
+          <button type="button" {...button({ variant: "main" })} onClick={onRejoin}>
             {t("ended.rejoin")}
           </button>
         ) : (
-          <button type="button" className={button()} onClick={onEnterAgain}>
+          <button type="button" {...button({ variant: "main" })} onClick={onEnterAgain}>
             {t("ended.enterAgain")}
           </button>
         )}
         <AppLink
           href="/"
-          className={button({ variant: "secondary" })}
+          {...button()}
           onClick={(event) => {
             if (
               event.button !== 0 ||

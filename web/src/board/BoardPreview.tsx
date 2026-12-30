@@ -1,14 +1,15 @@
 import { exportToCanvas, restoreElements } from "@excalidraw/excalidraw";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
-import type { BoardElement } from "./board-sync";
+import type { BoardSync } from "./board-sync";
 
 const SIDE = 480;
 
 /** The whiteboard as a small picture, redrawn a moment after it changes, for when it is not the frame in front. */
-export default function BoardPreview({ elements }: { elements: readonly BoardElement[] }) {
+export default function BoardPreview({ sync }: { sync: BoardSync }) {
+  const elements = useSyncExternalStore(sync.subscribe, sync.getSnapshot);
   const holder = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useEffect(function drawThePicture() {
     let live = true;
     const timer = setTimeout(() => {
       const shown = restoreElements(elements as never, null).filter((element) => !element.isDeleted);
