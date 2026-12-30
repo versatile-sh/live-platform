@@ -163,7 +163,7 @@ Everything is read from the environment at start. The main variables:
 |---|---|---|
 | `PORT` | `8080` (`3000` in the image) | HTTP: page, API and `/up`. |
 | `SIGNAL_PORT` | `8081` (`3001` in the image) | Signalling WebSocket (`/ws`). |
-| `PUBLIC_ORIGIN` | empty | Origins allowed to open the socket, comma separated. Empty allows only the request's own host. |
+| `PUBLIC_ORIGIN` | empty | Origins allowed to open the socket, comma separated. Empty allows only the request's own host. The first one is also the address search engines are given. |
 | `WEB_DIR` | empty (`/web` in the image) | Directory of the built client. Empty serves the API only. |
 | `MEDIA_UDP_PORT` | `0` | One UDP port shared by all media. `0` lets each connection pick its own. |
 | `AUDIT_DIR` | empty | Directory of the audit trail. Empty turns it off. |

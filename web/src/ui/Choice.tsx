@@ -8,7 +8,7 @@ type ChoiceProps<T extends string> = { label: string; hint?: ReactNode; options:
 export function Choice<T extends string>({ label, hint, options, value, onChange }: ChoiceProps<T>) {
   return (
     <div>
-      <p className="mb-1.5 text-sm font-semibold">{label}</p>
+      <p className="mb-1.5 text-small font-semibold">{label}</p>
       <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
         {options.map((option) => (
           <button key={option.value} type="button" role="radio" aria-checked={value === option.value} className={CHIP} onClick={() => onChange(option.value)}>
@@ -16,7 +16,7 @@ export function Choice<T extends string>({ label, hint, options, value, onChange
           </button>
         ))}
       </div>
-      {hint ? <p className="mt-1.5 text-[0.8125rem] leading-snug text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-meta text-muted">{hint}</p> : null}
     </div>
   );
 }

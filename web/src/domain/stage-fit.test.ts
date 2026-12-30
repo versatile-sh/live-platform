@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { fitStage } from "./stage-fit";
+import { fitStage, rowWidth } from "./stage-fit";
 
 const GAP = 12;
 const stages = [
@@ -17,7 +17,7 @@ const counts = Array.from({ length: 30 }, (_, index) => index + 1);
 
 function extent(fit: ReturnType<typeof fitStage>) {
   return {
-    width: fit.columns * fit.tile.width + GAP * (fit.columns - 1),
+    width: rowWidth(fit),
     height: fit.rows * fit.tile.height + GAP * (fit.rows - 1),
   };
 }

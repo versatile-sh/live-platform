@@ -4,7 +4,8 @@ import { useT } from "../i18n/I18nProvider";
 import type { RoomMedia } from "../media/room-media";
 import { formatRate, grade, readStats, type MediaStats, type StatsMark } from "../media/stats";
 import type { SessionSnapshot } from "../session/session";
-import { ICON_BUTTON_PLAIN } from "../ui/styles";
+import { Icon } from "../ui/icons";
+import { FLOATING, ICON_BUTTON } from "../ui/styles";
 
 type Spot = { x: number; y: number };
 
@@ -18,7 +19,7 @@ function clamp(spot: Spot, box: { width: number; height: number }): Spot {
   };
 }
 
-/** The connection at a glance, as a small bubble the person parks wherever it does not bother them: it is dragged by its body, moved with the arrow keys, and put away with the minus. */
+/** The connection at a glance, as a small card the person parks wherever it does not bother them: it is dragged by its body, moved with the arrow keys, and put away with the minus. */
 export function ConnectionCard({ snapshot, slug, report, onClose }: { snapshot: SessionSnapshot; slug: string; report: RoomMedia["report"]; onClose(): void }) {
   const t = useT();
   const [spot, setSpot] = useState<Spot>({ x: 16, y: 72 });
@@ -26,7 +27,7 @@ export function ConnectionCard({ snapshot, slug, report, onClose }: { snapshot: 
   const { connection, rtt } = snapshot;
   const steady = connection.phase === "joined";
   const [stats, setStats] = useState<MediaStats | undefined>();
-  useEffect(() => {
+  useEffect(function pollTheLinkFigures() {
     let mark: StatsMark | undefined;
     let live = true;
     const read = async () => {
@@ -81,7 +82,7 @@ export function ConnectionCard({ snapshot, slug, report, onClose }: { snapshot: 
       aria-label={t("more.connection")}
       tabIndex={0}
       style={{ left: spot.x, top: spot.y }}
-      className={`swap-in bubble fixed z-20 flex w-72 touch-none items-start gap-3 bg-bubble py-2.5 pr-2 pl-4 text-ink select-none ${grip ? "cursor-grabbing" : "cursor-grab"}`}
+      className={`${FLOATING} swap-in fixed z-(--layer-scrim) flex w-72 touch-none items-start gap-3 py-2.5 pr-2 pl-4 select-none ${grip ? "cursor-grabbing" : "cursor-grab"}`}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={() => setGrip(undefined)}
@@ -89,28 +90,26 @@ export function ConnectionCard({ snapshot, slug, report, onClose }: { snapshot: 
       onKeyDown={key}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className="flex items-center justify-between gap-3 text-sm font-bold">
+        <p className="flex items-center justify-between gap-3 text-small font-semibold">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full bg-ink ${steady ? "" : "pulse"}`} />
+            <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full bg-accent-stroke ${steady ? "" : "pulse"}`} />
             <span className="truncate" translate="no">
               {slug}
             </span>
           </span>
-          <span className="shrink-0 font-mono text-xs font-normal">{steady ? (judged ? t(`connection.grade.${judged}`) : t("connection.measuring")) : t("person.reconnecting")}</span>
+          <span className="shrink-0 font-mono text-meta font-normal">{steady ? (judged ? t(`connection.grade.${judged}`) : t("connection.measuring")) : t("person.reconnecting")}</span>
         </p>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-xs">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-meta">
           {figures.map(([name, value]) => (
             <div key={name} className="flex min-w-0 flex-col">
-              <dt className="truncate text-[0.625rem] tracking-wide text-ink/65 uppercase">{name}</dt>
-              <dd className="truncate text-sm font-bold tabular-nums">{value}</dd>
+              <dt className="truncate text-meta text-muted">{name}</dt>
+              <dd className="truncate text-small font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
       </div>
-      <button type="button" aria-label={t("connection.hide")} title={t("connection.hide")} className={ICON_BUTTON_PLAIN} onClick={onClose}>
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
-          <path d="M4 8h8" />
-        </svg>
+      <button type="button" aria-label={t("connection.hide")} title={t("connection.hide")} className={ICON_BUTTON} onClick={onClose}>
+        <Icon name="minus" className="size-4" />
       </button>
     </div>
   );

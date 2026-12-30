@@ -9,7 +9,7 @@ type WorldMapProps = {
   onSelect(code: string | undefined): void;
 };
 
-/** The world drawn in ink on the lime panel: countries with open rooms are solid and can be picked, the rest is a faint outline of land. */
+/** The world in quiet outline: countries with open rooms are solid and can be picked, the rest is a faint outline of land. */
 export default function WorldMap({ counts, selected, onSelect }: WorldMapProps) {
   const t = useT();
   const names = new Intl.DisplayNames([useLocale()], { type: "region" });
@@ -24,9 +24,9 @@ export default function WorldMap({ counts, selected, onSelect }: WorldMapProps) 
 
   return (
     <svg viewBox={`0 0 ${WORLD_SIZE.width} ${WORLD_SIZE.height}`} role="group" aria-label={t("lobby.mapLabel")} className="h-auto w-full">
-      <path d={UNCODED} className="fill-ink/15" />
+      <path d={UNCODED} className="fill-wash-strong" />
       {quiet.map((code) => (
-        <path key={code} d={COUNTRIES[code]} className="fill-ink/15" />
+        <path key={code} d={COUNTRIES[code]} className="fill-wash-strong" />
       ))}
       {open.map((code) => (
         <path
@@ -36,7 +36,7 @@ export default function WorldMap({ counts, selected, onSelect }: WorldMapProps) 
           tabIndex={0}
           aria-pressed={selected === code}
           aria-label={t("lobby.mapCountry", { country: names.of(code) ?? code, count: counts.get(code) ?? 0 })}
-          className={`country ${selected && selected !== code ? "fill-ink/45 hover:fill-ink" : "fill-ink"}`}
+          className={`country ${selected && selected !== code ? "fill-accent/45 hover:fill-accent" : "fill-accent"}`}
           onClick={() => onSelect(selected === code ? undefined : code)}
           onKeyDown={(event) => onKey(event, code)}
         />

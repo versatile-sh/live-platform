@@ -492,7 +492,7 @@ describe("RoomPage", () => {
     test("groups everything else under More options, with the owner's room settings", async () => {
       await inCall();
       await userEvent.click(screen.getByRole("button", { name: "More options" }));
-      const menu = within(screen.getByRole("menu", { name: "More options" }));
+      const menu = within(await screen.findByRole("menu", { name: "More options" }));
       expect(menu.getByRole("menuitemcheckbox", { name: "Whiteboard" })).toBeInTheDocument();
       for (const name of ["Room settings", "Sound and video settings", "How you appear", "Visibility options", "Connection quality", "Keyboard shortcuts", /Search for something to do/]) {
         expect(menu.getByRole("menuitem", { name })).toBeInTheDocument();
@@ -538,7 +538,7 @@ describe("RoomPage", () => {
         screenWidth("phone");
         await inCall();
         await userEvent.click(panels().getByRole("button", { name: "Chat" }));
-        const chat = within(screen.getByRole("dialog", { name: "Chat" }));
+        const chat = within(await screen.findByRole("dialog", { name: "Chat" }));
         expect(chat.getByLabelText("Message to the room")).toBeInTheDocument();
         expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
         await userEvent.click(chat.getByRole("button", { name: "Close" }));
@@ -720,10 +720,10 @@ describe("RoomPage", () => {
       });
       await userEvent.click(screen.getByRole("button", { name: "Turn microphone on" }));
       await userEvent.click(screen.getByRole("button", { name: "Microphone options" }));
-      const options = within(screen.getByRole("dialog", { name: "Microphone options" }));
+      const options = within(await screen.findByRole("dialog", { name: "Microphone options" }));
       await userEvent.click(await options.findByRole("radio", { name: "Desk microphone" }));
       await waitFor(() => expect(asked.at(-1)).toMatchObject({ audio: { deviceId: { exact: "mic-2" }, noiseSuppression: true } }));
-      await userEvent.click(options.getByRole("button", { name: "Off" }));
+      await userEvent.click(options.getByRole("radio", { name: "Off" }));
       await waitFor(() => expect(asked.at(-1)).toMatchObject({ audio: { noiseSuppression: false, echoCancellation: false } }));
     });
 
@@ -761,7 +761,7 @@ describe("RoomPage", () => {
       await userEvent.click(screen.getByRole("button", { name: "Remove" }));
       expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ t: "photo", data: "" });
       await send(socket, { t: "photo", pid: 1, data: "" });
-      expect(document.querySelector("img")).toBeNull();
+      expect(document.querySelector('img[src^="data:"]')).toBeNull();
     });
 
     test("the connection card opens from more options, stays while the call goes on, moves with the arrow keys and is put away with the minus", async () => {
@@ -785,7 +785,7 @@ describe("RoomPage", () => {
       await inCall({ settingsMemory: { read: () => DEFAULT_SETTINGS, write: (settings: object) => void written.push(settings) } });
       await userEvent.click(screen.getByRole("button", { name: "More options" }));
       await userEvent.click(screen.getByRole("menuitem", { name: /Sound and video settings/ }));
-      const sheet = within(screen.getByRole("dialog", { name: "Sound and video settings" }));
+      const sheet = within(await screen.findByRole("dialog", { name: "Sound and video settings" }));
       await userEvent.click(sheet.getByRole("switch", { name: /Share the computer's sound/ }));
       await userEvent.click(sheet.getByRole("button", { name: "Advanced" }));
       await userEvent.click(sheet.getByRole("switch", { name: /Talk only while holding a key/ }));
@@ -801,7 +801,7 @@ describe("RoomPage", () => {
       const written: object[] = [];
       await inCall({ settingsMemory: { read: () => DEFAULT_SETTINGS, write: (settings: object) => void written.push(settings) } });
       await userEvent.click(screen.getByRole("button", { name: "Screen options" }));
-      const menu = within(screen.getByRole("dialog", { name: "Screen options" }));
+      const menu = within(await screen.findByRole("dialog", { name: "Screen options" }));
       const option = menu.getByRole("switch", { name: /The whole computer's sound/ });
       expect(option).not.toBeChecked();
       await userEvent.click(option);
@@ -821,7 +821,7 @@ describe("RoomPage", () => {
         },
       });
       await fromMore("Sound and video settings");
-      const sheet = within(screen.getByRole("dialog", { name: "Sound and video settings" }));
+      const sheet = within(await screen.findByRole("dialog", { name: "Sound and video settings" }));
       expect(sheet.getByRole("heading", { name: "Basic" })).toBeInTheDocument();
       expect(sheet.getByRole("radiogroup", { name: "Clean up background noise" })).toBeInTheDocument();
       const advanced = sheet.getByRole("button", { name: "Advanced" });
@@ -837,7 +837,7 @@ describe("RoomPage", () => {
       const { socket } = await inCall();
       await userEvent.click(screen.getByRole("button", { name: "More options" }));
       await userEvent.click(screen.getByRole("menuitem", { name: /Keyboard shortcuts/ }));
-      expect(within(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).getByText("Ctrl+Alt+H")).toBeInTheDocument();
+      expect(within(await screen.findByRole("dialog", { name: "Keyboard shortcuts" })).getByText("Ctrl+Alt+H")).toBeInTheDocument();
       await userEvent.keyboard("{Control>}{Alt>}h{/Alt}{/Control}");
       expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ t: "media", flags: 16 });
     });
@@ -938,8 +938,11 @@ describe("RoomPage", () => {
         await send(socket, { t: "roster", v: 3, people: names.map((name, index) => person(index + 1, name, { flags: index === 0 ? 32 : 0, state: "active" })), gone: [] });
         const grid = screen.getByRole("listitem", { name: /Guest1, connected/ }).parentElement!;
         expect(within(grid).getAllByRole("listitem", { name: /connected/ })).toHaveLength(12);
-        expect(grid.style.gridTemplateColumns).toMatch(/^repeat\(\d+, \d+px\)$/);
-        expect(Number.parseInt(grid.style.gridAutoRows)).toBeGreaterThanOrEqual(81);
+        const tile = Number.parseInt(grid.style.getPropertyValue("--tile-width"));
+        const columns = (Number.parseInt(grid.style.width) + 12) / (tile + 12);
+        expect(columns).toBe(Math.round(columns));
+        expect(columns * Math.ceil(12 / columns)).toBeGreaterThanOrEqual(12);
+        expect(Number.parseInt(grid.style.getPropertyValue("--tile-height"))).toBeGreaterThanOrEqual(81);
         await userEvent.click(screen.getByRole("listitem", { name: /Guest1, connected/ }));
         expect(within(screen.getByRole("list", { name: "Everyone else" })).getAllByRole("listitem", { name: /connected/ })).toHaveLength(11);
         expect(screen.getByRole("button", { name: "Hide everyone else" })).toBeInTheDocument();
@@ -1022,11 +1025,11 @@ describe("RoomPage", () => {
       const { socket } = await inCall();
       await send(socket, { t: "chat", pid: 2, to: 1, name: "Bia", text: "só pra você", at: 1_700_000_000_000 });
       expect(screen.getByText("Bia wrote only to you (1)")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Private · 1" })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Private · 1" })).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Open" }));
       expect(within(screen.getByRole("list", { name: "Messages" })).getByText("só pra você")).toBeInTheDocument();
       expect(screen.queryByText(/wrote only to you/)).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Private" })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByRole("radio", { name: "Private" })).toBeChecked();
     });
 
     test("an address in a message is a link that opens elsewhere, and a picture sent is shown", async () => {
@@ -1044,7 +1047,7 @@ describe("RoomPage", () => {
     test("a right click on a person offers what can be done about them, starting with a private message", async () => {
       const { socket } = await inCall();
       await userEvent.pointer({ keys: "[MouseRight]", target: screen.getByRole("listitem", { name: /Bia, connected/ }) });
-      const menu = within(screen.getByRole("menu", { name: "Options for Bia" }));
+      const menu = within(await screen.findByRole("menu", { name: "Options for Bia" }));
       expect(menu.getByRole("menuitem", { name: "Make owner" })).toBeInTheDocument();
       await userEvent.click(menu.getByRole("menuitem", { name: "Send a private message" }));
       await userEvent.type(screen.getByLabelText("Message to the room"), "psst{enter}");
@@ -1059,7 +1062,7 @@ describe("RoomPage", () => {
       expect(screen.queryByRole("list", { name: "Messages" })).not.toBeInTheDocument();
       await userEvent.click(within(screen.getByRole("list", { name: "Private with" })).getByRole("button", { name: /Bia/ }));
       expect(within(screen.getByRole("list", { name: "Messages" })).getByText("psst")).toBeInTheDocument();
-      await userEvent.click(screen.getByRole("button", { name: "Chat", pressed: false }));
+      await userEvent.click(screen.getByRole("radio", { name: "Chat", checked: false }));
       expect(within(screen.getByRole("list", { name: "Messages" })).getByText("to everyone")).toBeInTheDocument();
     });
 

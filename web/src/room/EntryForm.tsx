@@ -6,10 +6,10 @@ import { useT } from "../i18n/I18nProvider";
 import { useServices } from "../services";
 import type { ErrorCode } from "../signal/protocol";
 import type { JoinEntry } from "../session/session";
-import { Arrow } from "../ui/Arrow";
+import { Icon } from "../kit";
 import { Field } from "../ui/Field";
 import { withMotion } from "../ui/motion";
-import { button, QUIET_LINK } from "../ui/styles";
+import { button, QUIET_LINK, SURFACE } from "../ui/styles";
 import { AccessSettings, type Access } from "./AccessSettings";
 
 type EntryFormProps = {
@@ -62,13 +62,6 @@ export function EntryForm({ slug, room, refusal, expired, onEnter }: EntryFormPr
   const needsCode = creating ? access === "private" : room.private;
   const full = room.exists && room.count >= room.capacity;
 
-  const submitButton = (
-    <button type="submit" form={formId} disabled={working || full} className={`${button()} w-full gap-2`}>
-      {working ? t("entry.working") : creating ? t("entry.submitCreate") : t("entry.submitJoin")}
-      <Arrow />
-    </button>
-  );
-
   async function submit(event: FormEvent) {
     event.preventDefault();
     const who = checkName(name);
@@ -96,23 +89,20 @@ export function EntryForm({ slug, room, refusal, expired, onEnter }: EntryFormPr
   }
 
   return (
-    <form id={formId} aria-labelledby={`${formId}-title`} onSubmit={(event) => void submit(event)} noValidate className="w-full max-w-md">
-      <h2 id={`${formId}-title`} className="font-display text-3xl leading-[1.1] font-bold tracking-[-0.04em]">
-        <span className="block truncate" translate="no">
-          {creating ? t("entry.createTitle") : t("entry.joinTitle")}{" "}
-          <span className="bubble-word inline-block max-w-full truncate bg-bubble px-3 py-0.5 align-bottom font-mono text-[0.8em] tracking-normal text-on-bubble" translate="no">
-            {slug}
-          </span>
+    <form id={formId} aria-labelledby={`${formId}-title`} onSubmit={(event) => void submit(event)} noValidate className="live-form live-door">
+      <h2 id={`${formId}-title`} className="live-form-title">
+        {creating ? t("entry.createTitle") : t("entry.joinTitle")}{" "}
+        <span className="k-marked live-slug" translate="no">
+          {slug}
         </span>
       </h2>
-      <p className="mt-2 mb-4 text-muted lg:mb-6">{creating ? t("entry.createIntro") : full ? t("entry.joinFull", { count: room.count, capacity: room.capacity }) : t("entry.joinPeople", { count: room.count, capacity: room.capacity })}</p>
-      {expired ? <p className="bubble mb-5 border border-line-strong bg-card p-4 text-sm">{t("ended.expired.body")}</p> : null}
+      <p className="live-form-intro">{creating ? t("entry.createIntro") : full ? t("entry.joinFull", { count: room.count, capacity: room.capacity }) : t("entry.joinPeople", { count: room.count, capacity: room.capacity })}</p>
+      {expired ? <p className={`${SURFACE} live-expired`}>{t("ended.expired.body")}</p> : null}
 
       <Field
         label={t("entry.nameLabel")}
         hint={t("home.nameHint")}
         error={problems.name}
-        className="mb-3 lg:mb-5"
         value={name}
         autoComplete="nickname"
         maxLength={40}
@@ -141,16 +131,19 @@ export function EntryForm({ slug, room, refusal, expired, onEnter }: EntryFormPr
         />
       ) : null}
 
-      <p role="alert" className="mt-1 mb-1 min-h-6 text-sm text-amber lg:mt-2">
+      <p role="alert" className="k-field-error">
         {refusal ? t(`refused.${refusal}`) : ""}
       </p>
       {creating ? (
-        <div className="mb-5 flex flex-col">
+        <div>
           <AccessSettings access={access} onAccess={setAccess} listed={listed} onListed={setListed} code={code} onRenew={() => setCode(services.generatePassword())} />
         </div>
       ) : null}
-      {submitButton}
-      <p className="mt-4 text-xs text-muted">
+      <button type="submit" disabled={working || full} {...button({ variant: "main", size: "lg" }, "w-full")}>
+        <Icon name="video-camera" />
+        {working ? t("entry.working") : creating ? t("entry.submitCreate") : t("entry.submitJoin")}
+      </button>
+      <p className="live-form-small">
         {t("entry.privacy")}{" "}
         <a href="/privacy" target="_blank" rel="noopener" className={QUIET_LINK}>
           {t("entry.privacyLink")}

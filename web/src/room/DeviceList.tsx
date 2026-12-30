@@ -11,9 +11,9 @@ export function DeviceList({ label, devices, chosen, onChoose }: DeviceListProps
   const name = useId();
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
+      <legend className="mb-1.5 text-small font-semibold">{label}</legend>
       {devices.length === 0 ? (
-        <p className="text-sm text-muted">{t("menu.noDevices")}</p>
+        <p className="text-small text-muted">{t("menu.noDevices")}</p>
       ) : (
         <div className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">
           {devices.map((device, index) => {
@@ -21,10 +21,10 @@ export function DeviceList({ label, devices, chosen, onChoose }: DeviceListProps
             return (
               <label
                 key={device.id}
-                className="flex min-h-10 cursor-pointer items-center gap-3 bubble px-2.5 text-sm transition-colors duration-200 hover:bg-fg/8 has-checked:bg-fg/10 has-focus-visible:outline-2 has-focus-visible:outline-fg/55"
+                className="flex min-h-10 cursor-pointer items-center gap-3 rounded-card px-2.5 text-small transition-colors duration-(--hover) hover:bg-wash has-checked:bg-wash-strong has-focus-visible:outline-2 has-focus-visible:outline-(--ring)"
               >
                 <input type="radio" name={name} className="sr-only" checked={checked} onChange={() => onChoose(device.id)} />
-                <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${checked ? "bg-bubble" : "border border-muted-light"}`} />
+                <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${checked ? "bg-accent" : "border border-field-edge"}`} />
                 <span className="min-w-0 flex-1 truncate">{device.label}</span>
               </label>
             );

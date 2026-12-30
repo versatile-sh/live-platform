@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { useT } from "../i18n/I18nProvider";
 import { HELPER_OFF, helperCommand, type SoundRoute } from "../media/desktop-sound";
 import { Icon } from "../ui/icons";
-import { ICON_BUTTON, button } from "../ui/styles";
+import { ICON_BUTTON, SURFACE, WELL, button } from "../ui/styles";
 import { useCopy } from "../ui/useCopy";
 
 /** A command shown whole, in a box that selects at a click, with a button that copies it and says so. */
@@ -11,11 +11,11 @@ function CopyLine({ text }: { text: string }) {
   const t = useT();
   const { result, copy } = useCopy();
   return (
-    <span className="bubble flex items-start gap-2 border border-line-strong bg-canvas p-2 pl-3">
-      <code className="min-w-0 flex-1 font-mono text-xs leading-relaxed break-all select-all" translate="no">
+    <span className={`${WELL} flex items-start gap-2 p-2 pl-3`}>
+      <code className="min-w-0 flex-1 font-mono text-meta break-all select-all" translate="no">
         {text}
       </code>
-      <button type="button" className={`${button({ variant: "accent", size: "xs" })} shrink-0`} onClick={() => void copy(text)}>
+      <button type="button" {...button({ size: "sm" }, "shrink-0")} onClick={() => void copy(text)}>
         {t(result === "copied" ? "pcSound.copied" : "pcSound.copy")}
       </button>
     </span>
@@ -42,14 +42,14 @@ export function ScreenSoundGuide({ route, origin, onRetry, onShareAgain, onClose
   const [closing, setClosing] = useState(false);
   const [missing, setMissing] = useState(false);
   return (
-    <li aria-labelledby={`${id}-title`} className="swap-in bubble pointer-events-auto flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col gap-3 border border-bubble bg-card px-4 py-3 text-sm">
+    <li aria-labelledby={`${id}-title`} className={`${SURFACE} swap-in pointer-events-auto flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col gap-3 px-4 py-3 text-small`}>
       <span className="flex items-center gap-2">
-        <Icon name="screen" className="size-4 shrink-0 text-accent" />
+        <Icon name="screen" className="size-4 shrink-0 text-accent-ink" />
         <strong id={`${id}-title`} className="min-w-0 flex-1 font-semibold">
           {t("pcSound.title")}
         </strong>
         <button type="button" aria-expanded={open} aria-controls={id} aria-label={t(open ? "pcSound.fold" : "pcSound.unfold")} title={t(open ? "pcSound.fold" : "pcSound.unfold")} className={`${ICON_BUTTON} size-8`} onClick={() => setOpen(!open)}>
-          <Icon name="back" className={`size-4 transition-transform duration-300 ${open ? "rotate-90" : "-rotate-90"}`} />
+          <Icon name="back" className={`size-4 transition-transform duration-(--open) ${open ? "rotate-90" : "-rotate-90"}`} />
         </button>
         <button type="button" aria-label={t("pcSound.close")} title={t("pcSound.close")} className={`${ICON_BUTTON} size-8`} onClick={() => setClosing(true)}>
           <Icon name="close" className="size-4" />
@@ -59,10 +59,10 @@ export function ScreenSoundGuide({ route, origin, onRetry, onShareAgain, onClose
         <span role="alertdialog" aria-label={t("pcSound.sure")} className="flex flex-col gap-2.5">
           <span>{t("pcSound.sure")}</span>
           <span className="flex gap-2">
-            <button type="button" className={button({ variant: "accent", size: "xs" })} onClick={onClose}>
+            <button type="button" {...button({ size: "sm" })} onClick={onClose}>
               {t("pcSound.closeYes")}
             </button>
-            <button type="button" className={button({ variant: "secondary", size: "xs" })} onClick={() => setClosing(false)}>
+            <button type="button" {...button({ size: "sm" })} onClick={() => setClosing(false)}>
               {t("pcSound.closeNo")}
             </button>
           </span>
@@ -85,7 +85,7 @@ export function ScreenSoundGuide({ route, origin, onRetry, onShareAgain, onClose
         ) : null}
         {route === "linux" ? (
           <>
-            <button type="button" className={`${button({ variant: "accent", size: "xs" })} self-start`} onClick={() => void onRetry().then((found) => setMissing(!found))}>
+            <button type="button" {...button({ size: "sm" }, "self-start")} onClick={() => void onRetry().then((found) => setMissing(!found))}>
               {t("pcSound.retry")}
             </button>
             <span className="flex flex-col gap-2 text-muted">
@@ -94,7 +94,7 @@ export function ScreenSoundGuide({ route, origin, onRetry, onShareAgain, onClose
             </span>
           </>
         ) : route === "none" ? null : (
-          <button type="button" className={`${button({ variant: "accent", size: "xs" })} self-start`} onClick={onShareAgain}>
+          <button type="button" {...button({ size: "sm" }, "self-start")} onClick={onShareAgain}>
             {t("pcSound.shareAgain")}
           </button>
         )}

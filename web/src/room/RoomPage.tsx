@@ -3,12 +3,15 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { StatusResult } from "../api/rooms";
 import type { KeptPass } from "../domain/guest-pass";
 import { useT } from "../i18n/I18nProvider";
+import { Clay, Icon } from "../kit";
+import { clay } from "../kit/clay-pieces";
 import { NotFoundPage } from "../NotFoundPage";
 import { useServices } from "../services";
 import { readSeat } from "../session/seat";
 import { createSession, type JoinEntry, type Session } from "../session/session";
 import { useSession } from "../session/useSession";
 import { HomePage } from "../home/HomePage";
+import type { Prop } from "../home/Pitch";
 import { Shell } from "../ui/Shell";
 import { SURFACE, button } from "../ui/styles";
 import { EntryForm } from "./EntryForm";
@@ -21,10 +24,12 @@ function Gate({ result, slug, onRetry, refusal, expired, onEnter }: GateProps) {
   if (result.kind === "invalid") return <NotFoundPage kind="invalid-room" />;
   if (result.kind === "unreachable") {
     return (
-      <div className="pt-6">
-        <h1 className="font-display text-3xl font-bold tracking-[-0.044em]">{t("entry.unreachableTitle")}</h1>
-        <p className="mt-4 mb-6 max-w-xl text-muted">{t("entry.unreachableBody")}</p>
-        <button type="button" className={button({ variant: "secondary" })} onClick={onRetry}>
+      <div className="live-center w-full">
+        <Clay piece={clay.unplugged} size="9rem" arrives />
+        <h2 className="live-title">{t("entry.unreachableTitle")}</h2>
+        <p className="k-lead">{t("entry.unreachableBody")}</p>
+        <button type="button" {...button({ variant: "main" })} onClick={onRetry}>
+          <Icon name="arrows-clockwise" />
           {t("entry.retry")}
         </button>
       </div>
@@ -35,8 +40,8 @@ function Gate({ result, slug, onRetry, refusal, expired, onEnter }: GateProps) {
 
 type Held = { slug: string | undefined; status: Promise<StatusResult> | undefined; session: Session | undefined };
 
-/** What a room route needs from the page around it: whether the visitor is in the room, the room itself, and what to show while they are not. */
-export type RoomGate = { inRoom: boolean; view: ReactNode; panel: ReactNode };
+/** What a room route needs from the page around it: whether the visitor is in the room, the room itself, and what to show while they are not, with the object that stands at its door. */
+export type RoomGate = { inRoom: boolean; view: ReactNode; panel: ReactNode; prop: Prop | undefined };
 
 function withKeptPass(entry: JoinEntry | undefined, kept: KeptPass | undefined): JoinEntry | undefined {
   if (!entry || !kept) return entry;
@@ -108,7 +113,7 @@ export function useRoomGate(slug: string | undefined): RoomGate | undefined {
   const inRoom = session !== undefined && connection.phase !== "idle" && refused === undefined && !expired;
 
   const waiting = (text: string) => (
-    <p role="status" className={`${SURFACE} inline-block px-4 py-3`}>
+    <p role="status" className={`${SURFACE} m-0 px-5 py-3`}>
       {text}
     </p>
   );
@@ -116,6 +121,7 @@ export function useRoomGate(slug: string | undefined): RoomGate | undefined {
 
   return {
     inRoom,
+    prop: result?.kind === "ok" ? (result.room.private ? "key" : "microphone") : undefined,
     view:
       session && inRoom ? (
         <>
@@ -142,11 +148,7 @@ export function useRoomGate(slug: string | undefined): RoomGate | undefined {
 export function FrontPage({ view, slug }: { view: "home" | "lobby" | "entry"; slug?: string }) {
   const room = useRoomGate(slug);
   if (room?.inRoom) return <Shell bare>{room.view}</Shell>;
-  return (
-    <Shell bare>
-      <HomePage view={view} panel={room?.panel} />
-    </Shell>
-  );
+  return <HomePage view={view} panel={room?.panel} prop={view === "entry" ? room?.prop : "camera"} />;
 }
 
 /** A room's page on its own: its doorway inside the front page, then the room. */

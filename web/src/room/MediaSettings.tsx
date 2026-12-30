@@ -5,9 +5,10 @@ import type { LocalMediaSnapshot, VoiceFilter } from "../media/local-media";
 import { CAMERA_EFFECTS, CAMERA_QUALITIES, SCREEN_QUALITIES, TALK_KEYS, type MediaSettings as Settings } from "../media/settings";
 import { Choice } from "../ui/Choice";
 import { Disclosure } from "../ui/Disclosure";
-import { Slider } from "../ui/Slider";
-import { Switch } from "../ui/Switch";
+import { Switch } from "../kit/form";
+import { Slider } from "../kit/slider";
 import { DeviceList } from "./DeviceList";
+import { SURFACE } from "../ui/styles";
 
 type MediaSettingsProps = {
   settings: Settings;
@@ -22,8 +23,8 @@ type MediaSettingsProps = {
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="bubble flex flex-col gap-4 border border-line-strong bg-canvas p-4">
-      <h4 className="font-display text-base font-bold tracking-[-0.03em]">{title}</h4>
+    <section aria-label={title} className={`${SURFACE} flex flex-col gap-4 p-4`}>
+      <h4 className="font-title font-light text-body">{title}</h4>
       {children}
     </section>
   );
@@ -38,7 +39,7 @@ export function MediaSettings({ settings, filter, strongAvailable, effectsAvaila
   return (
     <div className="flex flex-col gap-4">
       <section aria-labelledby={basic} className="flex flex-col gap-3">
-        <h3 id={basic} className="font-display text-lg font-bold tracking-[-0.03em]">
+        <h3 id={basic} className="font-title font-light text-lead">
           {t("settings.basic")}
         </h3>
         <div className="grid gap-3 md:grid-cols-2">
@@ -50,18 +51,14 @@ export function MediaSettings({ settings, filter, strongAvailable, effectsAvaila
               onChange={onFilter}
               options={[{ value: "off", text: t("menu.filterOff") }, { value: "standard", text: t("menu.filterStandard") }, ...(strongAvailable ? [{ value: "strong" as const, text: t("menu.filterStrong") }] : [])]}
             />
-            <Switch checked={settings.sounds} onChange={(sounds) => onChange({ sounds })}>
-              {t("settings.sounds")}
-            </Switch>
+            <Switch checked={settings.sounds} onChange={(sounds) => onChange({ sounds })} label={t("settings.sounds")} />
           </Group>
           <Group title={t("settings.video")}>
             <DeviceList label={t("menu.camera")} devices={devices.cameras} chosen={devices.cameraId} onChoose={(id) => onDevice("camera", id)} />
             {effectsAvailable ? (
               <Choice label={t("menu.cameraEffect")} value={settings.cameraEffect} onChange={(cameraEffect) => onChange({ cameraEffect })} options={CAMERA_EFFECTS.map((effect) => ({ value: effect, text: t(`settings.effect.${effect}`) }))} />
             ) : null}
-            <Switch checked={settings.screenAudio} onChange={(screenAudio) => onChange({ screenAudio })}>
-              {t("settings.screenAudio")}
-            </Switch>
+            <Switch checked={settings.screenAudio} onChange={(screenAudio) => onChange({ screenAudio })} label={t("settings.screenAudio")} />
           </Group>
         </div>
       </section>
@@ -69,25 +66,15 @@ export function MediaSettings({ settings, filter, strongAvailable, effectsAvaila
         <div className="grid gap-3 md:grid-cols-2">
           <Group title={t("settings.voice")}>
             {filter === "strong" ? <Slider label={t("settings.strength")} value={settings.strength} min={0} max={100} step={5} format={(value) => `${value}%`} onChange={(strength) => onChange({ strength })} /> : null}
-            <Switch checked={cleaned && settings.echo} onChange={(echo) => onChange({ echo })}>
-              {t("settings.echo")}
-            </Switch>
-            <Switch checked={cleaned && settings.gain} onChange={(gain) => onChange({ gain })}>
-              {t("settings.gain")}
-            </Switch>
-            <Switch checked={settings.balanced} onChange={(balanced) => onChange({ balanced })}>
-              {t("settings.balanced")}
-            </Switch>
-            <Switch checked={settings.gate} onChange={(gate) => onChange({ gate })}>
-              {t("settings.gate")}
-            </Switch>
+            <Switch checked={cleaned && settings.echo} onChange={(echo) => onChange({ echo })} label={t("settings.echo")} />
+            <Switch checked={cleaned && settings.gain} onChange={(gain) => onChange({ gain })} label={t("settings.gain")} />
+            <Switch checked={settings.balanced} onChange={(balanced) => onChange({ balanced })} label={t("settings.balanced")} />
+            <Switch checked={settings.gate} onChange={(gate) => onChange({ gate })} label={t("settings.gate")} />
             <Slider label={t("settings.gateDb")} value={settings.gateDb} min={-80} max={-20} format={(value) => `${value} dB`} disabled={!settings.gate} onChange={(gateDb) => onChange({ gateDb })} />
           </Group>
           <div className="flex flex-col gap-3">
             <Group title={t("settings.talk")}>
-              <Switch checked={settings.pushToTalk} onChange={(pushToTalk) => onChange({ pushToTalk })}>
-                {t("settings.pushToTalk")}
-              </Switch>
+              <Switch checked={settings.pushToTalk} onChange={(pushToTalk) => onChange({ pushToTalk })} label={t("settings.pushToTalk")} />
               <Choice label={t("settings.talkKey")} value={settings.talkKey} onChange={(talkKey) => onChange({ talkKey })} options={TALK_KEYS.map((key) => ({ value: key, text: t(`settings.key.${key}`) }))} />
             </Group>
             <Group title={t("settings.quality")}>
