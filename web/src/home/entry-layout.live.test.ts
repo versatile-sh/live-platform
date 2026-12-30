@@ -3,7 +3,7 @@ import { chromium, type Browser, type Page } from "playwright-core";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-import { openLink, platformSocket } from "../signal/link";
+import { occupy } from "../test-support/occupant";
 
 const BROWSERS = [process.env.CHROME_BIN, "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"];
 
@@ -15,8 +15,11 @@ const STACKED = [
 ];
 const WIDE = [
   { width: 1280, height: 650 },
+  { width: 1366, height: 768 },
   { width: 1440, height: 900 },
+  { width: 1907, height: 945 },
 ];
+const ROOMY = 768;
 
 type Screen = { name: string; path: (viewport: Viewport) => string; primary: string; waitFor: string };
 type Viewport = { width: number; height: number };
@@ -37,6 +40,7 @@ type Probe = {
   overlaps: string[];
   primary: { top: number; bottom: number; hit: boolean };
   pageOverflows: boolean;
+  cut: string[];
 };
 
 let vite: ViteDevServer;
@@ -50,7 +54,10 @@ beforeAll(async () => {
   await vite.listen();
   base = vite.resolvedUrls?.local[0] ?? "";
   browser = await chromium.launch({ executablePath });
-}, 60000);
+  const first = await browser.newPage();
+  await first.goto(base, { timeout: 60000 });
+  await first.close();
+}, 120000);
 
 afterAll(async () => {
   await browser?.close();
@@ -75,7 +82,24 @@ async function probe(page: Page, primary: string): Promise<Probe> {
         return (overflowY === "auto" || overflowY === "scroll") && el.scrollHeight > el.clientHeight + 1;
       })
       .map((el) => `${el.tagName.toLowerCase()}.${el.className.toString().split(" ")[0]}`);
+    const shadow = { side: 4, foot: 7 };
+    const cut = [...document.querySelectorAll<HTMLElement>(".k-button:not([data-kind='quiet']), .k-round, .k-segmented, .k-slab, .k-clay")]
+      .filter((el) => shown(el) && !el.closest("[inert]"))
+      .filter((el) => {
+        const own = el.getBoundingClientRect();
+        for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
+          const { overflowX, overflowY } = getComputedStyle(up);
+          if (overflowX === "visible" && overflowY === "visible") continue;
+          const box = up.getBoundingClientRect();
+          const scrolls = up.scrollHeight > up.clientHeight + 1 && overflowY !== "clip";
+          if (own.left - shadow.side < box.left - 0.6 || own.right + shadow.side > box.right + 0.6) return true;
+          if (!scrolls && own.bottom + shadow.foot > box.bottom + 0.6) return true;
+        }
+        return false;
+      })
+      .map((el) => el.outerHTML.slice(0, 60));
     return {
+      cut,
       scrollers,
       pitchBottom: pitchBox.bottom,
       controlsTop: Math.min(...controls.map((el) => el.getBoundingClientRect().top)),
@@ -89,9 +113,10 @@ async function probe(page: Page, primary: string): Promise<Probe> {
 async function open(screen: Screen, viewport: Viewport): Promise<{ page: Page; close: () => Promise<void> }> {
   const slug = `busy-${viewport.width}x${viewport.height}`;
   const occupant = screen.path(viewport).startsWith("busy-")
-    ? openLink({ url: process.env.LIVE_SIGNAL ?? "", hello: { t: "join", slug, name: "Ana", listed: true }, socket: platformSocket(), onEvent: () => undefined })
+    ? await occupy(slug)
     : undefined;
   const page = await browser.newPage({ viewport });
+  page.setDefaultTimeout(10000);
   await page.route("**/api/pass/*", (route) => route.fulfill({ json: { name: "Gus", face: "", private: false, listed: true } }));
   await page.goto(base + screen.path(viewport));
   await page.locator(screen.waitFor).first().waitFor();
@@ -107,12 +132,13 @@ async function open(screen: Screen, viewport: Viewport): Promise<{ page: Page; c
 
 describe.each(SCREENS)("the $name", (screen) => {
   describe.each(STACKED)("stacked at $width x $height", (viewport) => {
-    test("the page is the only scroller, the wheel scrolls it from the lime pane, nothing overlaps and the primary control is reachable", async () => {
+    test("the page is the only scroller, the wheel scrolls it from the lime pane, nothing overlaps or is cut and the primary control is reachable", async () => {
       const { page, close } = await open(screen, viewport);
       try {
         const top = await probe(page, screen.primary);
         expect(top.scrollers).toEqual([]);
         expect(top.overlaps).toEqual([]);
+        expect(top.cut).toEqual([]);
         expect(top.controlsTop).toBeGreaterThanOrEqual(top.pitchBottom - 1);
 
         if (top.pageOverflows) {
@@ -142,12 +168,14 @@ describe.each(SCREENS)("the $name", (screen) => {
   });
 
   describe.each(WIDE)("wide at $width x $height", (viewport) => {
-    test("the halves do not overlap, the page does not scroll and the primary control is reachable", async () => {
+    test("the halves do not overlap, nothing scrolls or is cut and the primary control is reachable", async () => {
       const { page, close } = await open(screen, viewport);
       try {
         const state = await probe(page, screen.primary);
         expect(state.overlaps).toEqual([]);
+        expect(state.cut).toEqual([]);
         expect(state.pageOverflows).toBe(false);
+        if (viewport.height >= ROOMY) expect(state.scrollers).toEqual([]);
         await page.locator(screen.primary).first().scrollIntoViewIfNeeded();
         const reached = await probe(page, screen.primary);
         expect(reached.primary.bottom).toBeLessThanOrEqual(viewport.height + 1);

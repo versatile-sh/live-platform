@@ -6,6 +6,8 @@ export const ptBR: Record<MessageKey, string> = {
   "app.home": "live.versatile.sh, voltar ao início",
   "app.loading": "Carregando",
 
+  "app.menu": "Menu",
+  "app.closeMenu": "Fechar o menu",
   "app.rooms": "Salas abertas",
 
   "social.label": "O projeto em outros lugares",
@@ -25,6 +27,9 @@ export const ptBR: Record<MessageKey, string> = {
   "home.chat2": "{host}/meet",
   "home.chat3": "entrei. Nem precisei de conta",
   "home.chat4": "compartilhando agora",
+  "footer.by": "O live é feito pela",
+  "footer.project": "Projeto",
+  "room.waiting": "Esperando as pessoas",
   "home.formTitle": "Comece uma chamada",
   "home.formIntro": "Um clique cria uma sala sua. Mande o link e converse.",
   "home.create": "Criar sala",
@@ -381,6 +386,7 @@ export const ptBR: Record<MessageKey, string> = {
   "chat.picture": "Imagem de {name}",
   "chat.privateFrom": "{name} escreveu só para você ({count})",
   "chat.open": "Abrir",
+  "theme.dark": "Tema escuro",
   "theme.toLight": "Trocar para o visual claro",
   "theme.toDark": "Trocar para o visual escuro",
   "room.you": "você",

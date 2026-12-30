@@ -29,3 +29,6 @@ export function fitStage(stage: Box, count: number, options: Partial<FitOptions>
   const width = Math.floor((stage.width - settings.gap * (columns - 1)) / columns);
   return { columns, rows: Math.ceil(total / columns), tile: { width, height: Math.floor(width / settings.ratio) }, scrolls: true };
 }
+
+/** The width of a full row of tiles, so that a row with fewer of them stands in the middle. */
+export const rowWidth = ({ columns, tile }: StageFit, gap = DEFAULTS.gap): number => columns * tile.width + gap * (columns - 1);

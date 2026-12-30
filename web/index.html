@@ -3,11 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#f8f8f9" />
+    <meta name="csp-nonce" property="csp-nonce" content="" />
+    <script src="/assets/theme.js"></script>
+    <link rel="preload" as="image" type="image/webp" href="./src/kit/matter/skin.webp" fetchpriority="high" />
+    <link rel="preload" as="font" type="font/woff2" href="./src/kit/fonts/space-grotesk.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="./src/kit/fonts/noto-sans-400.woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
-    <title>~/versatile.sh/live</title>
-    <meta name="description" content="Share a screen, a voice and a camera from a link. No account, nothing to install." />
-    <meta name="theme-color" content="#c6f432" />
+    <title>live by Versatile: screen, voice and camera from a link</title>
+    <meta name="description" content="Share a screen, a voice and a camera from a link. A free call in the browser, with no account and nothing to install. Open source." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="live.versatile.sh" />
     <meta property="og:title" content="live.versatile.sh · Share anything. Watch anywhere." />
@@ -23,6 +27,31 @@
     <meta name="twitter:title" content="live.versatile.sh · Share anything. Watch anywhere." />
     <meta name="twitter:description" content="Rooms to share a screen, a voice and a camera from a link. No account, nothing to install." />
     <meta name="twitter:image" content="https://live.versatile.sh/assets/og.png?v=2" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "live",
+        "url": "https://live.versatile.sh/",
+        "description": "Share a screen, a voice and a camera from a link. A free call in the browser, with no account and nothing to install. Open source.",
+        "applicationCategory": "CommunicationApplication",
+        "operatingSystem": "Any, in the browser",
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "USD"
+        },
+        "isAccessibleForFree": true,
+        "license": "https://spdx.org/licenses/GPL-3.0-or-later.html",
+        "sameAs": "https://github.com/versatile-sh/live-platform",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Versatile",
+          "url": "https://versatile.sh",
+          "description": "tools for developers"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

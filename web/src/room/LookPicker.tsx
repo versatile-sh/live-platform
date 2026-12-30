@@ -12,7 +12,7 @@ import {
 import { useT } from "../i18n/I18nProvider";
 import { useServices } from "../services";
 import { Avatar } from "../ui/Avatar";
-import { CHIP, SWATCH, button } from "../ui/styles";
+import { CHIP, SURFACE, SWATCH, button } from "../ui/styles";
 
 type LookPickerProps = {
   look: string | undefined;
@@ -24,8 +24,8 @@ type LookPickerProps = {
   onPhoto(data: string): void;
 };
 
-const BOX = "bubble border border-line-strong bg-canvas p-3.5";
-const PILL = button({ variant: "secondary", size: "sm" });
+const BOX = `${SURFACE} p-3.5`;
+const PILL = button({ size: "sm" });
 const STEP = 15;
 
 function Turn({ back = false }: { back?: boolean }) {
@@ -60,7 +60,7 @@ function Palette({
   const custom = !colours.includes(value);
   return (
     <div>
-      <p className="mb-2 text-sm font-semibold">{label}</p>
+      <p className="mb-2 text-small font-semibold">{label}</p>
       <div
         role="radiogroup"
         aria-label={label}
@@ -79,12 +79,12 @@ function Palette({
           />
         ))}
         <label
-          className={`${PILL} relative cursor-pointer overflow-hidden has-focus-visible:outline-2 has-focus-visible:outline-fg/55 ${custom ? "border-fg/60" : ""}`}
+          data-size={PILL["data-size"]} className={`${PILL.className} relative cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-(--ring) ${custom ? "outline-2 outline-offset-2 outline-fg" : ""}`}
         >
           <span
             aria-hidden="true"
             style={{ backgroundColor: `#${value}` }}
-            className="size-4 rounded-full border border-fg/25"
+            className="live-face size-4"
           />
           {t("look.custom")}
           <input
@@ -143,7 +143,7 @@ export function LookPicker({
   }
 
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 *:min-w-0 md:grid-cols-2">
       <div className="flex flex-col gap-3">
         <Box>
           <div className="flex items-center gap-4">
@@ -158,7 +158,7 @@ export function LookPicker({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  className={`${PILL} w-11 px-0`}
+                  data-size={PILL["data-size"]} className={`${PILL.className} w-11 px-0`}
                   aria-label={t("look.turnLeft")}
                   onClick={() => change({ turn: current.turn - STEP })}
                 >
@@ -171,26 +171,26 @@ export function LookPicker({
                   step={1}
                   value={current.turn}
                   aria-label={t("look.turn")}
-                  className="h-9 min-w-0 flex-1 accent-(--color-bubble)"
+                  className="h-9 min-w-0 flex-1 accent-(--accent-stroke)"
                   onChange={(event) =>
                     change({ turn: Number(event.target.value) })
                   }
                 />
                 <button
                   type="button"
-                  className={`${PILL} w-11 px-0`}
+                  data-size={PILL["data-size"]} className={`${PILL.className} w-11 px-0`}
                   aria-label={t("look.turnRight")}
                   onClick={() => change({ turn: current.turn + STEP })}
                 >
                   <Turn />
                 </button>
-                <output className="w-11 text-right font-mono text-xs text-accent tabular-nums">
+                <output className="w-11 text-right font-mono text-meta text-accent-ink tabular-nums">
                   {current.turn}°
                 </output>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <label
-                  className={`${PILL} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-fg/55`}
+                  data-size={PILL["data-size"]} className={`${PILL.className} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-(--ring)`}
                 >
                   {t(photo ? "look.photoChange" : "look.photoSelect")}
                   <input
@@ -207,7 +207,7 @@ export function LookPicker({
                 {photo ? (
                   <button
                     type="button"
-                    className={PILL}
+                    {...PILL}
                     onClick={() => onPhoto("")}
                   >
                     {t("look.photoRemove")}
@@ -216,7 +216,7 @@ export function LookPicker({
               </div>
             </div>
           </div>
-          <p className="mt-3 min-h-5 text-[0.8125rem] leading-snug text-muted">
+          <p className="mt-3 min-h-5 text-meta text-muted">
             {failed ? t("look.photoFailed") : t("look.photoHint")}
           </p>
         </Box>
@@ -240,7 +240,7 @@ export function LookPicker({
       </div>
 
       <Box>
-        <label htmlFor={id} className="text-sm font-semibold">
+        <label htmlFor={id} className="text-small font-semibold">
           {t("look.face")}
         </label>
         <input
@@ -250,7 +250,7 @@ export function LookPicker({
           placeholder="(•‿•)"
           autoComplete="off"
           spellCheck={false}
-          className="bubble mt-1.5 h-11 w-full border border-muted-light bg-card px-3.5 font-mono text-fg transition-colors duration-200 placeholder:text-muted-light focus:border-fg/50 focus-visible:outline-none"
+          className="k-input mt-1.5 font-mono!"
           onChange={(event) =>
             onChange(formatLook(current), cleanFace(event.target.value))
           }
@@ -265,7 +265,7 @@ export function LookPicker({
               key={preset}
               type="button"
               aria-pressed={typed === preset}
-              className={`${CHIP} font-mono text-fg`}
+              className={`${CHIP} font-mono`}
               onClick={() => onChange(formatLook(current), preset)}
             >
               {preset}
@@ -275,19 +275,19 @@ export function LookPicker({
       </Box>
 
       <div className="flex items-center justify-end gap-2 md:col-span-2">
-        <p aria-live="polite" className="mr-1 text-[0.8125rem] text-muted">
+        <p aria-live="polite" className="mr-1 text-meta text-muted">
           {changed ? t("look.unsaved") : ""}
         </p>
         <button
           type="button"
-          className={button({ variant: "secondary" })}
+          {...button()}
           onClick={onCancel}
         >
           {t("look.cancel")}
         </button>
         <button
           type="button"
-          className={button({ variant: "accent" })}
+          {...button({ variant: "main" })}
           onClick={() => (changed ? onSave(look, face) : onCancel())}
         >
           {t("look.save")}

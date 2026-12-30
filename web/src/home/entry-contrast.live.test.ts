@@ -3,13 +3,14 @@ import { chromium, type Browser, type Page } from "playwright-core";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-import { openLink, platformSocket } from "../signal/link";
+import { occupy } from "../test-support/occupant";
 
 const BROWSERS = [process.env.CHROME_BIN, "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"];
 const VIEWPORTS = [
   { width: 360, height: 740 },
   { width: 390, height: 844 },
   { width: 900, height: 880 },
+  { width: 1440, height: 900 },
 ];
 const THEMES = ["light", "dark"] as const;
 const MINIMUM = 4.5;
@@ -37,7 +38,10 @@ beforeAll(async () => {
   await vite.listen();
   base = vite.resolvedUrls?.local[0] ?? "";
   browser = await chromium.launch({ executablePath });
-}, 60000);
+  const first = await browser.newPage();
+  await first.goto(base, { timeout: 60000 });
+  await first.close();
+}, 120000);
 
 afterAll(async () => {
   await browser?.close();
@@ -61,15 +65,24 @@ async function lowContrast(page: Page, minimum: number): Promise<Low[]> {
       const [r, g, b] = c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
     };
+    const paints = (node: Element, x: number, y: number): boolean => {
+      const pseudo = getComputedStyle(node, "::before");
+      if (pseudo.content === "none") return false;
+      if (pseudo.position !== "absolute") return true;
+      const box = node.getBoundingClientRect();
+      const [left, top] = [box.left + node.clientLeft + parseFloat(pseudo.left), box.top + node.clientTop + parseFloat(pseudo.top)];
+      return x >= left && x <= left + parseFloat(pseudo.width) && y >= top && y <= top + parseFloat(pseudo.height);
+    };
     const backdrop = (el: Element, at: DOMRect): number[] => {
-      const stack = document.elementsFromPoint(at.left + at.width / 2, at.top + at.height / 2);
+      const [x, y] = [at.left + at.width / 2, at.top + at.height / 2];
+      const stack = document.elementsFromPoint(x, y);
       const layers: number[][] = [];
       for (const node of stack.slice(Math.max(stack.indexOf(el), 0))) {
         const own = rgba(getComputedStyle(node).backgroundColor);
-        const pseudo = getComputedStyle(node, "::before");
-        const color = own[3] === 0 && pseudo.content !== "none" ? rgba(pseudo.backgroundColor) : own;
-        if (color[3] > 0) layers.push(color);
-        if (color[3] === 1) break;
+        const painted = paints(node, x, y) ? [rgba(getComputedStyle(node, "::before").backgroundColor), own] : [own];
+        const opaque = painted.findIndex((color) => color[3] === 1);
+        layers.push(...painted.slice(0, opaque < 0 ? undefined : opaque + 1).filter((color) => color[3] > 0));
+        if (opaque >= 0) break;
       }
       return layers.reduceRight<number[]>((below, top) => [...over(top, below), 1], [255, 255, 255, 1]);
     };
@@ -102,12 +115,15 @@ describe.each(SCREENS)("the $name", (screen) => {
     test.each(VIEWPORTS)("every visible text reaches 4.5:1 at $width x $height", async (viewport) => {
       const slug = `busy-${viewport.width}x${viewport.height}`;
       const occupant = screen.path(viewport).startsWith("busy-")
-        ? openLink({ url: process.env.LIVE_SIGNAL ?? "", hello: { t: "join", slug, name: "Ana", listed: true }, socket: platformSocket(), onEvent: () => undefined })
+        ? await occupy(slug)
         : undefined;
       const page = await browser.newPage({ viewport, colorScheme });
+      page.setDefaultTimeout(10000);
+      await page.addInitScript((theme) => localStorage.setItem("theme", theme), colorScheme);
       try {
         await page.goto(base + screen.path(viewport));
         await page.locator(screen.waitFor).first().waitFor();
+        expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(colorScheme === "dark");
         await page.waitForFunction(() => !document.documentElement.hasAttribute("data-enter"));
         await page.waitForTimeout(1000);
         if (process.env.CONTRAST_SHOTS) await page.screenshot({ path: `${process.env.CONTRAST_SHOTS}/${screen.name.replaceAll(" ", "-")}-${colorScheme}-${viewport.width}.png` });

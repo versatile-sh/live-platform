@@ -1,7 +1,6 @@
 import { cleanFace, formatLook, parseLook, randomLook } from "./domain/look";
 import { stageCamera } from "./media/camera-effect";
 import { parseSettings } from "./media/settings";
-import { createTheme } from "./ui/theme";
 import { createEntryIntent } from "./session/intent";
 import { createProjectStore, loadStars } from "./project/project-store";
 import { createRoomsApi } from "./api/rooms";
@@ -17,7 +16,6 @@ const NAME_KEY = "live.name";
 const LOOK_KEY = "live.look";
 const FACE_KEY = "live.face";
 const PASSES_KEY = "live.passes";
-const THEME_KEY = "live.theme";
 const SETTINGS_KEY = "live.media";
 /** A pass is handed once by the server, so a second ask for the same id (React runs effects twice in development) reuses the first. */
 const passes = new Map<string, Promise<GuestPass | undefined>>();
@@ -114,21 +112,6 @@ export function createBrowserServices(): Services {
         }
       },
     },
-    theme: createTheme({
-      read() {
-        const kept = local?.getItem(THEME_KEY);
-        return kept === "dark" || kept === "light" ? kept : undefined;
-      },
-      write(theme) {
-        try {
-          local?.setItem(THEME_KEY, theme);
-        } catch {
-          return;
-        }
-      },
-      systemPrefersLight: () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches,
-      root: document.documentElement,
-    }),
     shrinkPhoto,
     settingsMemory: {
       read: () => parseSettings(local?.getItem(SETTINGS_KEY)),

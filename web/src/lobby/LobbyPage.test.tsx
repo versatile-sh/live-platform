@@ -25,7 +25,7 @@ describe("LobbyPage", () => {
   describe("on the map with no rooms", () => {
     test("says so over the map and offers to create one", async () => {
       renderWithApp(<LobbyPage />);
-      await userEvent.click(screen.getByRole("button", { name: "Map" }));
+      await userEvent.click(screen.getByRole("radio", { name: "Map" }));
       const map = within(screen.getByRole("group", { name: "Map" }));
       expect(map.getByText("No open rooms right now.")).toBeInTheDocument();
       expect(map.getByRole("link", { name: "Create a room" })).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe("LobbyPage", () => {
 
     test("draws the countries that have open rooms and filters the list by the one picked", async () => {
       renderWithApp(<LobbyPage />, { services: services() });
-      await userEvent.click(screen.getByRole("button", { name: "Map" }));
+      await userEvent.click(screen.getByRole("radio", { name: "Map" }));
       const brazil = await screen.findByRole("button", { name: "Brazil, 1 open rooms" });
       expect(screen.getByRole("button", { name: "Japan, 1 open rooms" })).toBeInTheDocument();
       const map = within(screen.getByRole("group", { name: "Map" }));
@@ -79,7 +79,7 @@ describe("LobbyPage", () => {
 
     test("can be worked from the keyboard", async () => {
       renderWithApp(<LobbyPage />, { services: services() });
-      await userEvent.click(screen.getByRole("button", { name: "Map" }));
+      await userEvent.click(screen.getByRole("radio", { name: "Map" }));
       const japan = await screen.findByRole("button", { name: "Japan, 1 open rooms" });
       japan.focus();
       await userEvent.keyboard("{Enter}");
@@ -99,7 +99,7 @@ describe("LobbyPage", () => {
       );
       expect(screen.queryByRole("link", { name: "Enter room foxtrot" })).not.toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "View all 6" }));
-      const all = within(screen.getByRole("dialog", { name: "Open rooms" }));
+      const all = within(await screen.findByRole("dialog", { name: "Open rooms" }));
       expect(all.getByRole("link", { name: "Enter room foxtrot" })).toBeInTheDocument();
       await userEvent.type(all.getByLabelText("Search rooms by name"), "ech");
       expect(all.getByRole("link", { name: "Enter room echo" })).toBeInTheDocument();
@@ -115,9 +115,9 @@ describe("LobbyPage", () => {
         </StrictMode>,
         { services: many() },
       );
-      await userEvent.click(screen.getByRole("button", { name: "Map" }));
+      await userEvent.click(screen.getByRole("radio", { name: "Map" }));
       await userEvent.click(screen.getByRole("button", { name: "Larger map" }));
-      const all = within(screen.getByRole("dialog", { name: "Open rooms" }));
+      const all = within(await screen.findByRole("dialog", { name: "Open rooms" }));
       expect(all.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
       expect(all.getAllByRole("link")).toHaveLength(6);
       await userEvent.click(all.getByRole("button", { name: "Japan" }));
