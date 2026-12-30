@@ -2,11 +2,11 @@
 package page
 
 import (
-	"io"
 	"io/fs"
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 )
 
 const contentSecurityPolicy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; " +
@@ -55,14 +55,14 @@ func Handler(files fs.FS, origins []string) (http.Handler, error) {
 		}
 		switch r.URL.Path {
 		case "/robots.txt":
-			writeText(w, "text/plain; charset=utf-8", robots)
+			serveText(w, r, "text/plain; charset=utf-8", robots)
 			return
 		case "/sitemap.xml":
 			if sitemap == "" {
 				http.NotFound(w, r)
 				return
 			}
-			writeText(w, "application/xml; charset=utf-8", sitemap)
+			serveText(w, r, "application/xml; charset=utf-8", sitemap)
 			return
 		case "/llms.txt":
 			h.Set("Cache-Control", "public, max-age=3600")
@@ -105,8 +105,8 @@ func searchFiles(origin string) (robots, sitemap string) {
 	return robots, sitemap
 }
 
-func writeText(w http.ResponseWriter, contentType, body string) {
+func serveText(w http.ResponseWriter, r *http.Request, contentType, body string) {
 	w.Header().Set("Content-Type", contentType)
 	w.Header().Set("Cache-Control", "public, max-age=3600")
-	_, _ = io.WriteString(w, body)
+	http.ServeContent(w, r, "", time.Time{}, strings.NewReader(body))
 }
