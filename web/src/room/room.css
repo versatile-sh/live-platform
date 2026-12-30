@@ -1,0 +1,9 @@
+:root {
+  --layer-raise: 10;
+  --layer-scrim: 20;
+  --layer-pop: 30;
+  --layer-veil: 40;
+  --layer-top: 50;
+  --side-panel: 22.5rem;
+  --track-code: 0.1em;
+}

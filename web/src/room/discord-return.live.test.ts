@@ -59,7 +59,10 @@ beforeAll(async () => {
   await vite.listen();
   base = vite.resolvedUrls?.local[0] ?? "";
   browser = await chromium.launch({ executablePath, args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
-}, 60000);
+  const first = await browser.newPage();
+  await first.goto(base, { timeout: 60000 });
+  await first.close();
+}, 120000);
 
 afterAll(async () => {
   await browser?.close();

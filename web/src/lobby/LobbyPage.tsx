@@ -1,42 +1,35 @@
 import { Suspense, lazy, useState, useSyncExternalStore } from "react";
 
 import { useLocale, useT } from "../i18n/I18nProvider";
+import { Clay, cx, Icon } from "../kit";
+import { clay } from "../kit/clay-pieces";
+import { Segmented } from "../kit/segmented";
 import { AppLink } from "../routing/Navigation";
 import { useServices } from "../services";
-import { Arrow } from "../ui/Arrow";
-import { Segmented } from "../ui/Segmented";
+import { ICON_BUTTON, SURFACE, button } from "../ui/styles";
 import { RoomRow } from "./RoomRow";
 import { RoomsDialog } from "./RoomsDialog";
-import { ICON_BUTTON_PLAIN, button } from "../ui/styles";
 
 const WorldMap = lazy(() => import("../map/WorldMap"));
 
 const PREVIEW = 4;
-const MORE = button({ variant: "ink", size: "sm" });
 
-function Expand() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-5 5M2.5 13.5l5-5" />
-    </svg>
-  );
-}
-
-function Nobody({ className = "" }: { className?: string }) {
+function Nobody({ over }: { over?: boolean }) {
   const t = useT();
   return (
-    <div className={`bubble bg-ink p-6 text-paper ${className}`}>
-      <p className="font-display text-xl font-bold tracking-[-0.03em]">{t("lobby.emptyTitle")}</p>
-      <p className="mt-2 text-paper/70">{t("lobby.emptyBody")}</p>
-      <AppLink href="/" className={`${button({ variant: "accent", size: "sm" })} mt-5`}>
+    <div className={cx(SURFACE, "live-nobody", over && "live-over-map arrive")}>
+      <h3>{t("lobby.emptyTitle")}</h3>
+      <p>{t("lobby.emptyBody")}</p>
+      <AppLink href="/" {...button({ variant: "main" })}>
+        <Icon name="video-camera" />
         {t("lobby.emptyAction")}
-        <Arrow />
       </AppLink>
+      <Clay piece={clay.binoculars} arrives />
     </div>
   );
 }
 
-/** The open rooms, drawn for the lime panel: a short list or the map, each of which opens into a window with every room. They are asked of the server only when someone comes to see them. */
+/** The open rooms, drawn for the lime half: a short list or the map, each of which opens into a window with every room. They are asked of the server only when someone comes to see them. */
 export function LobbyPage({ active = true }: { active?: boolean }) {
   const t = useT();
   const { lobby } = useServices();
@@ -52,6 +45,7 @@ export function LobbyPage({ active = true }: { active?: boolean }) {
   const counts = new Map<string, number>();
   for (const room of rooms) if (room.country) counts.set(room.country, (counts.get(room.country) ?? 0) + 1);
   const picked = country && counts.has(country) ? country : undefined;
+  const empty = state.status === "ready" && rooms.length === 0;
   const note =
     state.status === "loading"
       ? t("lobby.loading")
@@ -68,84 +62,83 @@ export function LobbyPage({ active = true }: { active?: boolean }) {
             : "";
 
   return (
-    <section aria-labelledby="listed" className="w-full max-w-2xl text-ink">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="listed" className="font-display text-4xl leading-[1.04] font-bold tracking-[-0.04em] sm:text-5xl">
-          {t("lobby.heading")}
-        </h2>
-        <Segmented<"list" | "map">
-          label={t("lobby.viewLabel")}
-          tone="ink"
-          value={view}
-          onChange={(next) => {
-            setView(next);
-            if (next === "map") setSeenMap(true);
-          }}
-          options={[
-            { value: "list", text: t("lobby.viewList") },
-            { value: "map", text: t("lobby.viewMap") },
-          ]}
-        />
+    <section aria-labelledby="listed" className="live-lobby">
+      <div className="live-tint">
+        <div className="live-lobby-head">
+          <h2 id="listed">{t("lobby.heading")}</h2>
+          <Segmented
+            label={t("lobby.viewLabel")}
+            value={view}
+            onChange={(chosen) => {
+              setView(chosen);
+              if (chosen === "map") setSeenMap(true);
+            }}
+            choices={[
+              { value: "list", label: t("lobby.viewList") },
+              { value: "map", label: t("lobby.viewMap") },
+            ]}
+          />
+        </div>
+        <p role="status" className="live-lobby-note">
+          {note}
+        </p>
       </div>
-      <p role="status" className="mt-3 min-h-6 text-sm text-ink/75">
-        {note}
-      </p>
 
-      <div className="-mx-1 mt-5 overflow-hidden px-1">
-        <div data-view={view} className="flex w-[200%] items-start transition-transform duration-500 ease-(--ease-glide) data-[view=map]:-translate-x-1/2">
-          <div role="group" aria-label={t("lobby.viewList")} inert={view !== "list"} className="w-1/2 pr-4 transition-opacity duration-300 inert:opacity-0">
-          {state.status === "ready" && rooms.length === 0 ? (
-            <Nobody />
-          ) : (
-            <>
-              <ul className="flex flex-col gap-3 p-1">
-                {rooms.slice(0, PREVIEW).map((room) => (
-                  <RoomRow key={room.slug} room={room} />
-                ))}
-              </ul>
-              {rooms.length > 0 ? (
-                <button type="button" className={`${MORE} mt-4`} onClick={() => setDialog("list")}>
-                  <Expand />
-                  {t("lobby.viewAll", { count: rooms.length })}
-                </button>
-              ) : null}
-            </>
-          )}
+      <div className="live-lobby-views">
+        <div data-view={view}>
+          <div role="group" aria-label={t("lobby.viewList")} inert={view !== "list"}>
+            {empty ? (
+              <Nobody />
+            ) : (
+              <>
+                <ul className="live-rows">
+                  {rooms.slice(0, PREVIEW).map((room) => (
+                    <RoomRow key={room.slug} room={room} />
+                  ))}
+                </ul>
+                {rooms.length > 0 ? (
+                  <button type="button" {...button({}, "mt-4")} onClick={() => setDialog("list")}>
+                    <Icon name="list" />
+                    {t("lobby.viewAll", { count: rooms.length })}
+                  </button>
+                ) : null}
+              </>
+            )}
           </div>
-          <div role="group" aria-label={t("lobby.viewMap")} inert={view !== "map"} className="w-1/2 pl-4 transition-opacity duration-300 inert:opacity-0">
+          <div role="group" aria-label={t("lobby.viewMap")} inert={view !== "map"}>
             {seenMap ? (
               <>
-              <div className="relative aspect-2/1 w-full">
-                <Suspense fallback={null}>
-                  <WorldMap counts={counts} selected={picked} onSelect={setCountry} />
-                </Suspense>
-                {state.status === "ready" && rooms.length === 0 ? <Nobody className="arrive absolute inset-x-0 top-1/2 mx-auto w-full max-w-md -translate-y-1/2" /> : null}
-                {picked ? (
-                  <div role="dialog" aria-label={t("lobby.mapPicked", { country: names.of(picked) ?? picked })} className="arrive bubble absolute inset-x-0 bottom-0 mx-auto flex max-h-full w-full max-w-md flex-col bg-ink p-3 text-paper">
-                    <div className="flex items-center justify-between gap-3 px-2 pb-2">
-                      <p className="font-display text-lg font-bold tracking-[-0.03em]">{names.of(picked) ?? picked}</p>
-                      <button type="button" aria-label={t("lobby.mapClose")} className={ICON_BUTTON_PLAIN} onClick={() => setCountry(undefined)}>
-                        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                          <path d="M4 4l8 8M12 4l-8 8" />
-                        </svg>
-                      </button>
-                    </div>
-                    <ul className="flex flex-col gap-2 overflow-x-hidden overflow-y-auto p-1">
-                      {rooms
-                        .filter((room) => room.country === picked)
-                        .map((room) => (
-                          <RoomRow key={room.slug} room={room} tone="raised" compact />
-                        ))}
-                    </ul>
+                <div className="live-map">
+                  <div className="live-tint">
+                    <Suspense fallback={null}>
+                      <WorldMap counts={counts} selected={picked} onSelect={setCountry} />
+                    </Suspense>
                   </div>
+                  {empty ? <Nobody over /> : null}
+                  {picked ? (
+                    <div role="dialog" aria-label={t("lobby.mapPicked", { country: names.of(picked) ?? picked })} className={`${SURFACE} live-country arrive`}>
+                      <div>
+                        <h3>{names.of(picked) ?? picked}</h3>
+                        <button type="button" aria-label={t("lobby.mapClose")} className={ICON_BUTTON} onClick={() => setCountry(undefined)}>
+                          <Icon name="x" />
+                        </button>
+                      </div>
+                      <ul className="live-rows">
+                        {rooms
+                          .filter((room) => room.country === picked)
+                          .map((room) => (
+                            <RoomRow key={room.slug} room={room} />
+                          ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+                {rooms.length > 0 ? (
+                  <button type="button" {...button({}, "mt-4")} onClick={() => setDialog("map")}>
+                    <Icon name="globe" />
+                    {t("lobby.expandMap")}
+                  </button>
                 ) : null}
-              </div>
-              {rooms.length > 0 ? (
-                <button type="button" className={`${MORE} mt-4`} onClick={() => setDialog("map")}>
-                  <Expand />
-                  {t("lobby.expandMap")}
-                </button>
-              ) : null}
               </>
             ) : null}
           </div>

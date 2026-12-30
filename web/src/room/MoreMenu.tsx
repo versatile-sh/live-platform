@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 
 import { useT } from "../i18n/I18nProvider";
 import { Icon, type IconName } from "../ui/icons";
+import { Keys } from "../ui/Keys";
+import { Scrim } from "../ui/Scrim";
 import { DOCK } from "../ui/styles";
 
 /** One thing the room's menu offers: its words, its icon, the keys that do the same, whether it is on, and what it does. */
@@ -28,20 +30,16 @@ export function MoreMenu({ groups }: { groups: readonly (readonly MoreItem[])[] 
         className={`${DOCK.top} ${open ? DOCK.open : DOCK.quiet}`}
         onClick={() => setOpen(!open)}
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="currentColor">
-          <circle cx="6" cy="12" r="1.6" />
-          <circle cx="12" cy="12" r="1.6" />
-          <circle cx="18" cy="12" r="1.6" />
-        </svg>
+        <Icon name="more" className="size-6 [stroke-width:3.2]" />
       </button>
       {open ? (
         <>
-          <button type="button" aria-label={t("menu.close")} className="fixed inset-0 z-20 cursor-default" onClick={() => setOpen(false)} />
+          <Scrim label={t("menu.close")} onClick={() => setOpen(false)} />
           <ul
             ref={focusFirst}
             role="menu"
             aria-label={t("more.label")}
-            className="swap-in bubble-sent absolute top-[calc(100%+0.5rem)] right-0 z-30 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col border border-line-strong bg-card p-2 text-left"
+            className="k-popup swap-in absolute top-[calc(100%+0.5rem)] right-0 z-(--layer-pop) flex w-72 flex-col text-start"
             onKeyDown={(event) => {
               if (event.key !== "Escape") return;
               event.preventDefault();
@@ -57,16 +55,16 @@ export function MoreMenu({ groups }: { groups: readonly (readonly MoreItem[])[] 
                     type="button"
                     role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
                     aria-checked={item.checked}
-                    className="flex h-11 w-full items-center gap-3 bubble px-3 text-sm transition-colors duration-200 hover:bg-fg/8 focus-visible:bg-fg/8"
+                    className="k-popup-item"
                     onClick={() => {
                       setOpen(false);
                       item.run();
                     }}
                   >
-                    <Icon name={item.icon} className="size-4 text-accent" />
+                    <Icon name={item.icon} className="size-4 shrink-0 text-muted" />
                     <span className="flex-1 text-left">{item.label}</span>
-                    {item.checked ? <span aria-hidden="true" className="size-2 rounded-full bg-bubble" /> : null}
-                    {item.keys ? <kbd className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted">{item.keys}</kbd> : null}
+                    {item.checked ? <span aria-hidden="true" className="size-2 rounded-full bg-accent" /> : null}
+                    {item.keys ? <Keys>{item.keys}</Keys> : null}
                   </button>
                 </li>
               )),

@@ -1,0 +1,27 @@
+# live
+
+> live is a browser call for sharing a screen, a voice and a camera from a link. No account, nothing to install: pick a name, send the link, talk.
+
+It is for people who need to show something to someone right now. The room is the address, https://live.versatile.sh/{room}, and whoever opens a free name owns that room.
+
+## What it does today
+
+- Rooms by name, up to 10 people. Public rooms let in anyone with the link; private rooms ask for a room code. Either kind can be listed in the open rooms.
+- Microphone, camera, screen with the computer's sound, push to talk, background blur, voice filters that run in the browser.
+- Chat with links, emoji, GIFs and private messages, raised hand, a shared whiteboard, a people list.
+- Owners can transfer the room, remove, ban, mute everyone and change its access and listing.
+- English and Portuguese.
+
+It is not a recording or transcription product, and it has no end-to-end encryption yet.
+
+## Host it yourself
+
+One Go binary runs the page, the signalling and its own WebRTC SFU. There is one container and no database. It is free software under GPL-3.0-or-later; a commercial licence is available at https://versatile.sh/contact.
+
+## Links
+
+- [Repository and README](https://github.com/versatile-sh/live-platform): install and run
+- [Self-hosting](https://github.com/versatile-sh/live-platform/blob/main/docs/self-hosting.md): running it behind your own proxy
+- [Configuration](https://github.com/versatile-sh/live-platform/blob/main/docs/configuration.md): every environment variable
+- [Architecture](https://github.com/versatile-sh/live-platform/blob/main/docs/architecture.md): server, protocol, media
+- [Security and privacy](https://github.com/versatile-sh/live-platform/blob/main/docs/security.md): hardening and what is kept

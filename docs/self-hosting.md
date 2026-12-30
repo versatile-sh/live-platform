@@ -4,7 +4,7 @@ live is one container and needs no database.
 
 This repository does not ship deployment configuration: run it with your own.
 
-1. **TLS and one origin.** Browsers require HTTPS for the camera and microphone. Put the server behind a reverse proxy that terminates TLS and routes `/ws` (with WebSocket upgrade) to `SIGNAL_PORT` and everything else to `PORT`. Set `PUBLIC_ORIGIN` to the public origin.
+1. **TLS and one origin.** Browsers require HTTPS for the camera and microphone. Put the server behind a reverse proxy that terminates TLS and routes `/ws` (with WebSocket upgrade) to `SIGNAL_PORT` and everything else to `PORT`. Set `PUBLIC_ORIGIN` to the public origin. Its first entry also names the site to search engines: canonical addresses, the sitemap in `/robots.txt` and `/sitemap.xml`.
 2. **Media over UDP.** Media does not go through the proxy. Open one UDP port, set `MEDIA_UDP_PORT` to it and `MEDIA_PUBLIC_IP` to the address browsers reach. Without TURN, participants on UDP-blocking networks get no media.
 3. **Visitor headers.** If your proxy or CDN sets the visitor's country and address, name those headers in `COUNTRY_HEADER` and `ADDRESS_HEADER`. Trust such headers only from your own proxy.
 4. **Restarts without dropping rooms.** Give the old and the new process the same `HANDOVER_DIR` and start the new one before stopping the old.

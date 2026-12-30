@@ -11,11 +11,11 @@ export function Avatar({ look, face, name, photo, className = "text-[2.25rem]" }
   const { bg, fg, turn } = parseLook(look);
   const shown = face || ([...name][0]?.toLocaleUpperCase() ?? "?");
   return (
-    <span aria-hidden="true" style={{ backgroundColor: `#${bg}`, color: `#${fg}` }} className={`grid size-[1em] shrink-0 place-items-center overflow-hidden rounded-full leading-none ${className}`}>
+    <span aria-hidden="true" style={{ backgroundColor: `#${bg}`, color: `#${fg}` }} className={`grid size-[1em] shrink-0 live-face place-items-center overflow-hidden leading-none ${className}`}>
       {photo ? (
         <img src={photo} alt="" className="size-full object-cover" />
       ) : (
-        <span style={{ rotate: `${turn}deg` }} className={`font-mono font-bold whitespace-nowrap transition-[rotate] duration-300 ${fit([...shown].length)}`} translate="no">
+        <span style={{ rotate: `${turn}deg` }} className={`font-mono font-semibold whitespace-nowrap transition-[rotate] duration-(--open) ${fit([...shown].length)}`} translate="no">
           {shown}
         </span>
       )}

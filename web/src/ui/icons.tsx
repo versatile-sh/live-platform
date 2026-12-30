@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 const PATHS = {
   mic: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7",
   micOff: "M9 9v2a3 3 0 0 0 4.6 2.5M15 10.5V6a3 3 0 0 0-5.7-1.3M6 11a6 6 0 0 0 9.6 4.8M18 11a6 6 0 0 1-.4 2.1M12 17v4M8.5 21h7M4 4l16 16",
@@ -27,15 +29,21 @@ const PATHS = {
   face: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.500 14.500c1 1.200 2.200 1.800 3.500 1.800s2.500-.6 3.500-1.800M9 10h.01M15 10h.01",
   invite: "M9 11a3.25 3.25 0 1 0 0-6.5A3.25 3.25 0 0 0 9 11zM3 19.5c0-3 2.7-5 6-5s6 2 6 5M18.5 8v6M15.5 11h6",
   keyboard: "M3.500 7h17v10h-17zM7 10.500h.01M10.500 10.500h.01M14 10.500h.01M17.500 10.500h.01M8 14h8",
+  caretUp: "M7 15l5-5 5 5",
+  minus: "M6 12h12",
+  more: "M6 12h.01M12 12h.01M18 12h.01",
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
 /** One icon of the room's set: a 24-unit outline in the text colour, one stroke weight throughout. */
-export function Icon({ name, className = "size-5" }: { name: IconName; className?: string }) {
+function Drawn({ name, className = "size-5" }: { name: IconName; className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <path d={PATHS[name]} />
     </svg>
   );
 }
+
+/** Memoised: a drawing only changes with its name or class, and a call renders its controls on every change of the room. */
+export const Icon = memo(Drawn);

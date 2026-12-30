@@ -3,6 +3,7 @@ import { useRef, type ComponentProps, type ReactNode } from "react";
 import { useT } from "../i18n/I18nProvider";
 import { canFloatPage } from "../media/floating-window";
 import { Icon } from "../ui/icons";
+import { TAG } from "../ui/styles";
 
 /** Where a frame stands on the stage: among equals in the grid, alone in front, or small in the strip beside whoever is in front. */
 export type StageMode = "grid" | "front" | "strip";
@@ -32,10 +33,11 @@ export const SCALE = {
   icon: "size-3/5",
   text: "text-[clamp(0.625rem,5.5cqmin,0.875rem)]",
   small: "text-[clamp(0.5625rem,4.5cqmin,0.75rem)]",
+  tag: `${TAG} shrink-0 px-[0.7em] py-[0.15em] font-mono`,
 } as const;
 
 /** A round control on a frame, sized with the frame. */
-export const CONTROL = `grid ${SCALE.control} place-items-center rounded-full bg-canvas/75 text-fg transition-colors duration-200 hover:bg-fg hover:text-canvas`;
+export const CONTROL = `k-round live-frame-button ${SCALE.control}`;
 
 /** One frame of the stage, whatever it shows: it can be brought to the front or sent back, opened to the whole screen, and a screen can float in its own window. */
 export function StageFrame({ mode, name, onFront, clickable = true, onFloat, className = "", children, ...rest }: StageFrameProps) {
@@ -64,7 +66,7 @@ export function StageFrame({ mode, name, onFront, clickable = true, onFloat, cla
       {...rest}
     >
       {children}
-      <div className="absolute top-(--edge) left-(--edge) z-10 flex gap-1.5 opacity-0 transition-opacity duration-200 group-focus-within/frame:opacity-100 group-hover/frame:opacity-100">
+      <div className="absolute top-(--edge) left-(--edge) z-(--layer-raise) flex gap-1.5 opacity-0 transition-opacity duration-(--hover) group-focus-within/frame:opacity-100 group-hover/frame:opacity-100">
         <button type="button" aria-pressed={mode === "front"} aria-label={t(mode === "front" ? "stage.back" : "stage.front", { name })} title={t(mode === "front" ? "stage.back" : "stage.front", { name })} className={CONTROL} onClick={onFront}>
           <Icon name={mode === "front" ? "grid" : "front"} className={SCALE.icon} />
         </button>

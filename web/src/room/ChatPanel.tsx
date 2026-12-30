@@ -1,13 +1,16 @@
-import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState } from "react";
 
 import { useLocale, useT } from "../i18n/I18nProvider";
-import { EMOJI, linkify } from "../domain/links";
+import { linkify } from "../domain/links";
+import { clay } from "../kit/clay-pieces";
+import { Segmented } from "../kit/segmented";
 import type { ChatLine } from "../session/session";
 import type { Person } from "../signal/protocol";
 import { Avatar } from "../ui/Avatar";
+import { Empty } from "../ui/Empty";
 import { Icon } from "../ui/icons";
-import { Segmented } from "../ui/Segmented";
-import { ICON_BUTTON, ICON_BUTTON_SOLID } from "../ui/styles";
+import { DOCK, ICON_BUTTON, SURFACE, TAG } from "../ui/styles";
+import { ChatComposer } from "./ChatComposer";
 
 type ChatPanelProps = {
   lines: readonly ChatLine[];
@@ -23,8 +26,6 @@ type ChatPanelProps = {
   unread: Readonly<Record<number, number>>;
   onSay(text: string, to?: number, image?: string): boolean;
 };
-
-const MAX = 500;
 
 function intoView(element: HTMLLIElement | null) {
   element?.scrollIntoView?.({ block: "end" });
@@ -45,14 +46,12 @@ export function ChatPanel({
   onSay,
 }: ChatPanelProps) {
   const t = useT();
-  const id = useId();
   const clock = new Intl.DateTimeFormat(useLocale(), {
     hour: "2-digit",
     minute: "2-digit",
   });
-  const [draft, setDraft] = useState("");
   const waiting = Object.values(unread).reduce((sum, count) => sum + count, 0);
-  const [pickingEmoji, setPickingEmoji] = useState(false);
+  const [kept] = useState(() => ({ text: "" }));
   const others = people.filter((person) => person.pid !== me);
   const target = privately
     ? others.find((person) => person.pid === peer)
@@ -68,38 +67,17 @@ export function ChatPanel({
   const picking = privately && target === undefined;
   const ready = canSend && !picking;
 
-  function send() {
-    const text = draft.trim();
-    if (text && ready && onSay(text, target?.pid)) setDraft("");
-  }
-
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    send();
-  }
-
-  function onKey(event: KeyboardEvent) {
-    if (
-      event.key !== "Enter" ||
-      event.shiftKey ||
-      event.nativeEvent.isComposing
-    )
-      return;
-    event.preventDefault();
-    send();
-  }
-
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="shrink-0 px-3 pt-3">
-        <Segmented<"room" | "private">
+        <Segmented
+          fill
           label={t("chat.audience")}
           value={privately ? "private" : "room"}
           onChange={(next) => onPrivately(next === "private")}
-          options={[
-            { value: "room", text: t("chat.room") },
-            { value: "private", text: waiting > 0 ? `${t("chat.private")} · ${waiting}` : t("chat.private") },
+          choices={[
+            { value: "room", label: t("chat.room") },
+            { value: "private", label: waiting > 0 ? `${t("chat.private")} · ${waiting}` : t("chat.private") },
           ]}
         />
         {target ? (
@@ -120,7 +98,7 @@ export function ChatPanel({
               className="text-[1.75rem]"
             />
             <span
-              className="min-w-0 truncate text-sm font-semibold"
+              className="min-w-0 truncate text-small font-semibold"
               translate="no"
             >
               {target.name}
@@ -132,21 +110,19 @@ export function ChatPanel({
       <div key={target ? `to-${target.pid}` : "all"} className="arrive flex min-h-0 flex-1 flex-col">
       {picking ? (
         others.length === 0 ? (
-          <p className="m-auto max-w-56 text-center text-sm text-muted">
-            {t("chat.nobody")}
-          </p>
+          <Empty piece={clay.binoculars}>{t("chat.nobody")}</Empty>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col px-3 pt-3 pb-3">
-            <p className="px-1 pb-2 text-sm text-muted">{t("chat.pick")}</p>
+            <p className="px-1 pb-2 text-small text-muted">{t("chat.pick")}</p>
             <ul
               aria-label={t("chat.with")}
-              className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto"
+              className="no-scrollbar -mx-2 -mb-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-1 pb-4"
             >
               {others.map((person) => (
                 <li key={person.pid}>
                   <button
                     type="button"
-                    className="bubble flex h-14 w-full items-center gap-3 border border-line-strong bg-canvas px-3 text-left text-sm font-semibold transition-colors duration-200 hover:border-accent"
+                    className="k-button h-14 w-full justify-start gap-3 px-3 text-start font-semibold"
                     onClick={() => onPeer(person.pid)}
                   >
                     <Avatar
@@ -160,7 +136,7 @@ export function ChatPanel({
                       {person.name}
                     </span>
                     {(unread[person.pid] ?? 0) > 0 ? (
-                      <span className="grid min-w-5 place-items-center rounded-full bg-bubble px-1 font-mono text-[0.6875rem] leading-5 font-bold text-on-bubble">
+                      <span className={`${TAG} ${DOCK.on} grid min-w-5 place-items-center rounded-full px-1 font-mono text-meta leading-5 font-semibold`}>
                         {(unread[person.pid] ?? 0)}
                       </span>
                     ) : null}
@@ -173,9 +149,7 @@ export function ChatPanel({
       ) : (
         <>
           {lines.length === 0 ? (
-            <p className="m-auto max-w-56 text-center text-sm text-muted">
-              {t(target ? "chat.emptyPrivate" : "chat.empty")}
-            </p>
+            <Empty piece={clay.envelope}>{t(target ? "chat.emptyPrivate" : "chat.empty")}</Empty>
           ) : (
             <ol
               aria-label={t("chat.log")}
@@ -193,7 +167,7 @@ export function ChatPanel({
                     className={`arrive flex flex-col ${mine ? "items-end" : "items-start"} ${follows ? "" : "mt-2.5"}`}
                   >
                     {follows ? null : (
-                      <span className="mb-1 px-1 text-xs text-muted">
+                      <span className="mb-1 px-1 text-meta text-muted">
                         <span className="font-semibold text-fg" translate="no">
                           {mine ? t("room.you") : line.name}
                         </span>{" "}
@@ -206,13 +180,9 @@ export function ChatPanel({
                       </span>
                     )}
                     <span
-                      className={`selectable max-w-[85%] px-3.5 py-2 text-[0.9375rem] leading-snug break-words whitespace-pre-wrap ${
-                        mine
-                          ? "bubble-sent bg-bubble text-on-bubble"
-                          : "bubble border border-line-strong bg-canvas"
-                      }`}
+                      className={`${SURFACE} selectable max-w-[85%] px-3.5 py-2 text-small break-words whitespace-pre-wrap ${mine ? DOCK.on : ""}`}
                     >
-                      {line.image ? <img src={line.image} alt={t("chat.picture", { name: line.name })} className={`block max-h-44 max-w-full rounded-md ${line.text ? "mb-1.5" : ""}`} /> : null}
+                      {line.image ? <img src={line.image} alt={t("chat.picture", { name: line.name })} className={`block max-h-44 max-w-full rounded-key ${line.text ? "mb-1.5" : ""}`} /> : null}
                       {linkify(line.text).map((piece, at) =>
                         piece.href ? (
                           <a key={at} href={piece.href} target="_blank" rel="noreferrer noopener" className="underline decoration-current/50 underline-offset-2 hover:decoration-current">
@@ -228,48 +198,12 @@ export function ChatPanel({
               })}
             </ol>
           )}
-          <form onSubmit={submit} className="shrink-0 p-3">
-            <label htmlFor={id} className="sr-only">
-              {t("chat.label")}
-            </label>
-            {pickingEmoji ? (
-              <div role="group" aria-label={t("chat.emoji")} className="swap-in bubble mb-2 grid grid-cols-8 gap-0.5 border border-line-strong bg-canvas p-2">
-                {EMOJI.map((emoji) => (
-                  <button key={emoji} type="button" aria-label={emoji} className="grid aspect-square place-items-center rounded-md text-lg transition-colors duration-150 hover:bg-fg/10" onClick={() => setDraft((text) => (text + emoji).slice(0, MAX))}>
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            <div className="flex items-end gap-1 bubble border border-line-strong bg-canvas py-1.5 pr-1.5 pl-4 transition-colors duration-200 focus-within:border-fg/50">
-              <textarea
-                id={id}
-                rows={1}
-                value={draft}
-                maxLength={MAX}
-                disabled={!ready}
-                placeholder={
-                  target
-                    ? t("chat.placeholderTo", { name: target.name })
-                    : t("chat.placeholder")
-                }
-                className="max-h-28 min-h-9 flex-1 resize-none bg-transparent py-1.5 text-[0.9375rem] leading-snug text-fg placeholder:text-muted-light focus-visible:outline-none disabled:opacity-50 [field-sizing:content]"
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={onKey}
-              />
-              <button type="button" aria-expanded={pickingEmoji} aria-label={t("chat.emoji")} title={t("chat.emoji")} disabled={!ready} className={ICON_BUTTON} onClick={() => setPickingEmoji((open) => !open)}>
-                <span aria-hidden="true" className="text-base leading-none">☺</span>
-              </button>
-              <button
-                type="submit"
-                disabled={!ready || draft.trim() === ""}
-                aria-label={t("chat.send")}
-                className={ICON_BUTTON_SOLID}
-              >
-                <Icon name="send" className="size-4" />
-              </button>
-            </div>
-          </form>
+          <ChatComposer
+            kept={kept}
+            ready={ready}
+            placeholder={target ? t("chat.placeholderTo", { name: target.name }) : t("chat.placeholder")}
+            onSend={(text) => onSay(text, target?.pid)}
+          />
         </>
       )}
       </div>
