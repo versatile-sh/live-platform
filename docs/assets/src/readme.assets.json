@@ -13,7 +13,7 @@
     "React 19 client",
     "No account"
   ],
-  "heroLabel": "live-platform: share a screen, a voice and a camera, from a link. A browser call with its own Go media server. No account, nothing to install.",
+  "heroLabel": "live: Share anything. Watch anywhere. Screen, voice and camera from one link. No account, nothing to install.",
   "sections": [
     [
       "how",
@@ -297,5 +297,16 @@
         }
       ]
     }
-  ]
+  ],
+  "clay": {
+    "accent": "lime",
+    "scene": "scene-live",
+    "lines": [
+      "Share anything."
+    ],
+    "last": "Watch anywhere.",
+    "say": "Screen, voice and camera from one link. No account, nothing to install.",
+    "name": "live"
+  },
+  "look": "clay.mjs"
 }

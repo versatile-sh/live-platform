@@ -1,7 +1,9 @@
 <p align="center">
   <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/banner-hero-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/assets/banner-hero-phone-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-hero-dark.svg">
-    <img src="docs/assets/banner-hero-light.svg" alt="live-platform: share a screen, a voice and a camera, from a link. A browser call with its own Go media server. No account, nothing to install." width="100%">
+    <img src="docs/assets/banner-hero-light.svg" alt="live: Share anything. Watch anywhere. Screen, voice and camera from one link. No account, nothing to install." width="100%">
   </picture>
 </p>
 
