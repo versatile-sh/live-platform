@@ -13,7 +13,7 @@
     "React 19 client",
     "No account"
   ],
-  "heroLabel": "live-platform: share a screen, a voice and a camera, from a link. A browser call with its own Go media server. No account, nothing to install.",
+  "heroLabel": "live: Share anything. Watch anywhere. Screen, voice and camera from one link. No account, nothing to install.",
   "sections": [
     [
       "how",
@@ -78,132 +78,152 @@
   ],
   "diagrams": [
     {
-      "slug": "components",
-      "kind": "map",
-      "why": "One Go process with three listeners talks to two peer connections in each browser, which a map of the parts and their links shows.",
-      "label": "What runs where. In the browser, the React pages and stores talk to the server over HTTPS and over the lv.1 WebSocket, and keep two peer connections: one that publishes and one that receives. The server is one Go process: net/http serves the page and the API, gnet carries signalling to the presence hub with one actor per room, and the hub drives the Pion SFU. Media goes from the publishing connection to the SFU and from the SFU to the receiving connections over UDP with DTLS-SRTP.",
-      "cols": 3,
-      "gap": [
-        130,
-        90
+      "slug": "system",
+      "kind": "flow",
+      "why": "Signalling and media take different paths and meet at the room actor, which a flow shows.",
+      "says": [
+        "One goroutine per room ",
+        "decides."
       ],
-      "groups": [
+      "lede": "Browsers only report. One actor per room says who is in it, and the server forwards media without decoding it.",
+      "label": "How live works. In each browser the pages and stores talk to the server over HTTPS and over the lv.1 WebSocket, and two peer connections carry media: one publishes and one receives. The server is one Go process. net/http serves the page and the API, the signalling server on gnet carries every frame to the room's actor, and the Pion SFU forwards media. The room actor alone decides who is in the room, drives the SFU and sends the whole roster back. The room's rules, the open rooms list, the handover on a planned restart and the optional audit trail all start there.",
+      "zones": [
         {
-          "title": "browser, React 19",
-          "nodes": [
-            "ui",
-            "pub",
-            "sub"
+          "label": "Each browser, React 19",
+          "rows": [
+            0,
+            0
           ]
         },
         {
-          "title": "live, one Go process",
-          "nodes": [
-            "http",
-            "sig",
-            "hub",
-            "sfu"
-          ],
-          "accent": true
+          "label": "live, one Go process",
+          "rows": [
+            1,
+            3
+          ]
         }
       ],
-      "nodes": [
+      "rows": [
         {
-          "id": "ui",
-          "title": "pages, stores",
-          "sub": "one store per concern",
-          "at": [
-            0,
-            0
+          "nodes": [
+            {
+              "id": "ui",
+              "icon": "app-window",
+              "title": "Pages and stores",
+              "sub": "React, served by net/http"
+            },
+            {
+              "id": "pc",
+              "icon": "mic",
+              "title": "Two peer connections",
+              "sub": "one publishes, one receives everyone else"
+            }
           ]
         },
         {
-          "id": "pub",
-          "title": "publish PC",
-          "sub": "camera, mic, screen",
-          "at": [
-            0,
-            1
+          "nodes": [
+            {
+              "id": "sig",
+              "icon": "cable",
+              "title": "Signalling /ws",
+              "sub": "lv.1 frames over a WebSocket, gnet"
+            },
+            {
+              "id": "sfu",
+              "icon": "radio-tower",
+              "title": "Pion SFU",
+              "sub": "forwards RTP without decoding it",
+              "tone": "accent"
+            }
           ]
         },
         {
-          "id": "sub",
-          "title": "receive PC",
-          "sub": "everyone else",
-          "at": [
-            0,
-            2
-          ]
+          "bar": {
+            "id": "actor",
+            "icon": "door-open",
+            "title": "Room actor",
+            "sub": "one goroutine per room",
+            "notes": [
+              "changes go in order",
+              "no locks on room state"
+            ]
+          }
         },
         {
-          "id": "http",
-          "title": "net/http",
-          "sub": "page, /api, /up",
-          "at": [
-            1,
-            0
-          ]
-        },
-        {
-          "id": "sig",
-          "title": "signal",
-          "sub": "gnet, lv.1",
-          "at": [
-            1,
-            1
-          ]
-        },
-        {
-          "id": "hub",
-          "title": "presence hub",
-          "sub": "actor per room",
-          "at": [
-            2,
-            1
-          ]
-        },
-        {
-          "id": "sfu",
-          "title": "Pion SFU",
-          "sub": "forwards RTP",
-          "at": [
-            2,
-            2
+          "nodes": [
+            {
+              "id": "rules",
+              "icon": "scale",
+              "title": "core/room",
+              "sub": "seats and owner rules, no I/O",
+              "code": true
+            },
+            {
+              "id": "lobby",
+              "icon": "list",
+              "title": "Open rooms",
+              "sub": "a summary that never waits"
+            },
+            {
+              "id": "handoff",
+              "icon": "arrow-right-left",
+              "title": "Handover",
+              "sub": "keeps rooms across a planned restart"
+            },
+            {
+              "id": "audit",
+              "icon": "scroll-text",
+              "title": "Audit trail",
+              "sub": "optional, append only"
+            }
           ]
         }
       ],
       "edges": [
         {
           "from": "ui",
-          "to": "http",
-          "label": "HTTPS"
+          "to": "sig"
         },
         {
-          "from": "ui",
-          "to": "sig",
-          "label": "WSS /ws"
-        },
-        {
-          "from": "sig",
-          "to": "hub",
-          "both": true
-        },
-        {
-          "from": "hub",
-          "to": "sfu",
-          "both": true
-        },
-        {
-          "from": "pub",
-          "to": "sfu",
-          "label": "UDP",
-          "accent": true
+          "from": "pc",
+          "to": "sfu"
         },
         {
           "from": "sfu",
-          "to": "sub",
-          "label": "UDP",
-          "accent": true
+          "to": "pc",
+          "label": "others"
+        },
+        {
+          "from": "sig",
+          "to": "actor"
+        },
+        {
+          "from": "actor",
+          "to": "sig",
+          "dash": true,
+          "label": "whole roster"
+        },
+        {
+          "from": "actor",
+          "to": "sfu"
+        },
+        {
+          "from": "actor",
+          "to": "rules"
+        },
+        {
+          "from": "actor",
+          "to": "lobby"
+        },
+        {
+          "from": "actor",
+          "to": "handoff",
+          "dash": true
+        },
+        {
+          "from": "actor",
+          "to": "audit",
+          "dash": true
         }
       ]
     },
@@ -297,5 +317,16 @@
         }
       ]
     }
-  ]
+  ],
+  "clay": {
+    "accent": "lime",
+    "scene": "scene-live",
+    "lines": [
+      "Share anything."
+    ],
+    "last": "Watch anywhere.",
+    "say": "Screen, voice and camera from one link. No account, nothing to install.",
+    "name": "live"
+  },
+  "look": "clay.mjs"
 }
